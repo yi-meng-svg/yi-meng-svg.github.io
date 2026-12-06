@@ -28,6 +28,12 @@
   #speed input{width:180px;max-width:70%;margin-top:8px;accent-color:tomato}
 
   .back{display:block;margin:40px auto 0;background:none;border:0;color:#fff;font-size:16px;padding:8px 0;cursor:pointer}
+  .back{
+    display:block;margin:34px auto 6px;padding:10px 24px;
+    background:none;border:0;color:#c2c2c2;
+    font-size:15px;letter-spacing:1px;cursor:pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -59,7 +65,7 @@
   <input id="range" type="range" min="0.05" max="2" step="0.05" value="0.4" oninput="speed()">
 </div>
 
-<button class="back" onclick="location.href='../index.html'">返回</button>
+  <button class="back" onclick="location.href='/'">← 返回主页</button>
 
 <script>
   const d = document.getElementById.bind(document);
