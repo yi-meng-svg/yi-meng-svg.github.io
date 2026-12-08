@@ -1,4 +1,7 @@
-/* ===== 摸鱼台公共 UI（mt.css）===== */
+/* =============================================================================
+ * 摸鱼台 · 公共 UI（shared.css）
+ * 配合 shared.js：开始页、暂停页、教程、存档、结算、按键皮肤
+ * ============================================================================= */
 .mt-ov{position:fixed;inset:0;z-index:900;pointer-events:auto;display:none;align-items:center;justify-content:center;padding:12px;
   background:rgba(5,8,12,.7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .mt-ov.on{display:flex}

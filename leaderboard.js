@@ -1,4 +1,4 @@
-/* ===== 摸鱼台·排行榜引擎（rank.js）=====
+/* ===== 摸鱼台·排行榜引擎（leaderboard.js）=====
  *
  * 一、这个文件负责什么
  *   - 所有游戏共用的一张「游戏注册表」：谁有分数、单位是什么、副指标叫什么
@@ -7,15 +7,15 @@
  *
  * 二、新游戏怎么接进排行榜（接口模板，照着做就行）
  *   第 1 步：游戏页面 <head> 里加三行
- *       <link rel="stylesheet" href="mt.css">
+ *       <link rel="stylesheet" href="shared.css">
  *       <script>window.MT_CFG={id:'yourgame',name:'你的游戏',unit:'分',sub:'波次'};</script>
- *       <script src="mt.js"></script>
- *     只要 cfg 里写了 unit，mt.js 载入时会自动把这款游戏注册进排行榜，什么都不用改。
+ *       <script src="shared.js"></script>
+ *     只要 cfg 里写了 unit，shared.js 载入时会自动把这款游戏注册进排行榜，什么都不用改。
  *   第 2 步：在游戏的三个时机调用
  *       MT.begin()              开局（记录开始时间）
  *       MT.pending(分, 副指标)   结束（弹出「保留成绩」，用户点保留才入榜）
  *       MT.cheatAsk(cb) + MT.foul()  作弊入口（提示一次，开了就不计分）
- *   第 3 步：可选，手工登记（不想依赖 mt.js 时）
+ *   第 3 步：可选，手工登记（不想依赖 shared.js 时）
  *       MTRank.register({id:'yourgame',name:'你的游戏',unit:'分',sub:'波次',url:'yourgame.html'});
  *
  * 三、对外接口
@@ -32,15 +32,15 @@
 
   /* ---- 内置 8 款（新游戏不需要改这里，register 会自动追加）---- */
   var BUILTIN = [
-    { id: 'tudou', name: '土豆保龄球', unit: '分', sub: '波次', url: 'tudou.html' },
-    { id: 'shihan', name: '愤怒的小石', unit: '分', sub: '波次', url: 'shihan.html' },
-    { id: 'teyi', name: '我要摸泪', unit: '分', sub: '开壳', url: 'teyi.html' },
-    { id: 'qiuyin', name: '地龙模拟器', unit: '分', sub: '丹心', url: 'qiuyin.html' },
-    { id: 'mc', name: '挖钻石', unit: '分', sub: '钻石', url: 'mc.html' },
-    { id: 'hg', name: '红狗上云端', unit: '层', sub: '最高层', url: 'hg.html' },
-    { id: 'lm', name: '谷歌小猫', unit: '分', sub: '距离', url: 'lm.html' },
-    { id: 'dacong', name: '葱容道', unit: '秒', sub: '步数', url: 'dacong.html' },
-    { id: 'shijian', name: '拔出石剑', unit: '分', sub: '回退', url: 'shijian.html' }
+    { id: 'tudou', name: '土豆保龄球', unit: '分', sub: '波次', url: 'potato-bowling.html' },
+    { id: 'shihan', name: '愤怒的小石', unit: '分', sub: '波次', url: 'angry-stones.html' },
+    { id: 'teyi', name: '我要摸泪', unit: '分', sub: '开壳', url: 'ocean-tears.html' },
+    { id: 'qiuyin', name: '地龙模拟器', unit: '分', sub: '丹心', url: 'earth-dragon.html' },
+    { id: 'mc', name: '挖钻石', unit: '分', sub: '钻石', url: 'dig-diamonds.html' },
+    { id: 'hg', name: '红狗上云端', unit: '层', sub: '最高层', url: 'red-dog.html' },
+    { id: 'lm', name: '谷歌小猫', unit: '分', sub: '距离', url: 'chrome-dino.html' },
+    { id: 'dacong', name: '葱容道', unit: '秒', sub: '步数', url: 'onion-puzzle.html' },
+    { id: 'shijian', name: '拔出石剑', unit: '分', sub: '回退', url: 'stone-sword.html' }
   ];
 
   function G(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
@@ -121,10 +121,9 @@
 
   function theme() { return G(KTHEME, 'light') === 'dark' ? 'dark' : 'light'; }
   function applyTheme(t) {
+    /* 只跟随全站已保存的主题，排行榜页不再提供切换开关 */
     document.body.classList.toggle('dark', t === 'dark');
-    S(KTHEME, t);
-    var b = document.getElementById('rkTheme');
-    if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+    document.documentElement.classList.toggle('dark', t === 'dark');
   }
 
   function mount(sel) {
@@ -133,7 +132,7 @@
     root.innerHTML =
       '<div class="rk-wrap">' +
       '<header class="rk-bar"><button type="button" class="rk-back" id="rkBack">← 主页</button>' +
-      '<b>排行榜</b><button type="button" class="rk-theme" id="rkTheme">🌙</button></header>' +
+      '<b>排行榜</b></header>' +
       '<div class="rk-games" id="rkGames"></div>' +
       '<div class="rk-card">' +
       '<div class="rk-head"><b id="rkGName">—</b><span id="rkBadge">本机记录</span></div>' +
@@ -147,7 +146,6 @@
       '</div>';
 
     root.querySelector('#rkBack').addEventListener('click', function () { location.href = 'index.html'; });
-    root.querySelector('#rkTheme').addEventListener('click', function () { applyTheme(theme() === 'dark' ? 'light' : 'dark'); });
     root.querySelector('#rkSrcLocal').addEventListener('click', function () { src = 'local'; paint(root); });
     root.querySelector('#rkSrcCloud').addEventListener('click', function () { src = 'cloud'; paint(root); });
 

@@ -63,9 +63,9 @@ html,body{height:100%;overflow:hidden;background:#0a1a14;font-family:-apple-syst
 .btns button.ghost{background:linear-gradient(180deg,#6a8ea1,#2f4d5c);color:#e7f5fc}
 .btns.col{flex-direction:column;align-items:stretch}
 </style>
-<link rel="stylesheet" href="mt.css">
+<link rel="stylesheet" href="shared.css">
 <script>window.MT_CFG={id:'teyi',name:'我要摸泪',unit:'分',sub:'开壳',desc:'开贝壳找海洋之泪，路上躲甲鱼和海浪，点数可以升级。'};</script>
-<script src="mt.js"></script>
+<script src="shared.js"></script>
 </head>
 <body>
 <div id="stage">
@@ -808,6 +808,7 @@ function startGame(){
   state='run';
   renderHP();renderPts();renderBag();
   spawnShell();spawnShell();spawnShell();
+  syncCheatFromShared();
   draw();
 }
 function endGame(win){
@@ -883,32 +884,84 @@ $('cheatOv').addEventListener('click',function(e){
   var f=e.target.closest('[data-free]');
   if(f){ up(f.dataset.free,false); renderCheat(); }
 });
-/* 暂停文案：三击开作弊，双击关作弊 */
-var tapN=0,tapT=null;
+/* 作弊开关：与公共层 shared.js 对齐
+ * - 暂停页「教程」长按 3 秒 → shared 调用 window.MT_CHEAT_TOGGLE(on)
+ * - 旧版暂停文案三击仍可用（若原生暂停面板被打开）
+ */
+function applyCheat(on, fromShared){
+  on = !!on;
+  if (on === cheat) {
+    // 仍刷新角标，避免 UI 不同步
+    if (on) $('cheatTag').classList.add('on');
+    else $('cheatTag').classList.remove('on');
+    return;
+  }
+  cheat = on;
+  if (!on) {
+    forceTear = false;
+    $('cheatTag').classList.remove('on');
+    if (state === 'cheat') closeCheat();
+    if ($('ptip')) $('ptip').textContent = '海浪停在半路，先歇一会儿';
+    return;
+  }
+  // 开启
+  if (!fromShared && window.MT && MT.foul) MT.foul();
+  $('cheatTag').classList.add('on');
+  // 车库停在玩家附近，方便立刻走进去
+  try {
+    car.x = Math.round(P.x + 70);
+    car.y = Math.round(P.y);
+  } catch (e) {}
+  if ($('ptip')) $('ptip').textContent = '作弊已开启 · 靠近黄色车库可调概率/白嫖升级';
+}
+
+// 公共暂停页长按「教程」会回调这里
+window.MT_CHEAT_TOGGLE = function (on) {
+  applyCheat(!!on, true);
+};
+
+// 开局时若上次已打开调试开关，同步进本局（本局仍会 foul 不计分）
+function syncCheatFromShared(){
+  try {
+    if (window.MT && MT.cheat && MT.cheat()) {
+      applyCheat(true, true);
+      // begin() 会清 foul，调试开关仍开着时本局应继续不计分
+      if (MT.foul) MT.foul();
+    }
+  } catch (e) {}
+}
+
+/* 旧入口：原生暂停面板文案三击开 / 双击关 */
+var tapN = 0, tapT = null;
 function tapSecret(){
   tapN++;
   clearTimeout(tapT);
-  tapT=setTimeout(function(){ tapN=0; },650);
-  if(cheat){
-    if(tapN>=2){
-      tapN=0; cheat=false; forceTear=false;
-      $('cheatTag').classList.remove('on');
-      $('ptip').textContent='作弊模式已关闭 · 连点三次文案可再打开';
-      if(state==='cheat') closeCheat();
+  tapT = setTimeout(function () { tapN = 0; }, 650);
+  if (cheat) {
+    if (tapN >= 2) {
+      tapN = 0;
+      applyCheat(false, false);
+      try { if (window.MT && MT.toggleCheat && MT.cheat()) MT.toggleCheat(); } catch (e) {}
     }
     return;
   }
-  if(tapN>=3){
-    tapN=0;
-    MT.cheatAsk(function(){
-      cheat=true; MT.foul();
-      $('cheatTag').classList.add('on');
-      $('ptip').textContent='作弊模式已开启 · 双击文案可关闭';
-    });
+  if (tapN >= 3) {
+    tapN = 0;
+    if (window.MT && MT.cheatAsk) {
+      MT.cheatAsk(function () {
+        applyCheat(true, false);
+        try {
+          // 与公共层 localStorage 开关对齐，避免暂停页状态不一致
+          if (window.MT && MT.cheat && !MT.cheat() && MT.toggleCheat) MT.toggleCheat();
+        } catch (e) {}
+      });
+    } else {
+      applyCheat(true, false);
+    }
   }
 }
-$('ptip').addEventListener('click',tapSecret);
-$('ph2').addEventListener('click',tapSecret);
+$('ptip').addEventListener('click', tapSecret);
+$('ph2').addEventListener('click', tapSecret);
 var last=0,rz=0;
 function loop(ts){
   if(!last) last=ts;

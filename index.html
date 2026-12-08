@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>摸鱼台</title>
+<script>
+/* 首屏前同步主题，避免亮/暗切换闪一下 */
+(function () {
+  try {
+    var t = localStorage.getItem('mt-theme');
+    if (t === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.style.background = '#0e1116';
+    }
+    var s = localStorage.getItem('mt-style') || '';
+    if (s) document.documentElement.classList.add('sk-' + s);
+  } catch (e) {}
+})();
+</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -133,7 +147,7 @@ body.dark.mode-dragon .intro{color:#d3c6e2}
 @keyframes keySpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 #theme{display:none!important}
 </style>
-<link rel="stylesheet" href="mt.css">
+<link rel="stylesheet" href="shared.css">
 </head>
 <body class="mt-shell">
 <canvas id="grass"></canvas>
@@ -143,9 +157,9 @@ body.dark.mode-dragon .intro{color:#d3c6e2}
   <div id="home">
     <header class="bar"><span class="rb">摸</span><span class="rb">鱼</span><span class="rb">台</span></header>
     <div class="cats">
-      <button class="cat" type="button" data-cat="mini"><span class="vname">小游戏</span><span class="cnt">7 款</span></button>
+      <button class="cat" type="button" data-cat="mini"><span class="vname">小游戏</span><span class="cnt">8 款</span></button>
       <button class="cat hot" type="button" data-cat="prank"><span class="vname">恶搞</span><span class="cnt">3 款</span></button>
-      <button class="cat" type="button" data-cat="more"><span class="vname">更多</span><span class="cnt">挖钻石</span></button>
+      <button class="cat" type="button" data-cat="more"><span class="vname">更多</span><span class="cnt">空</span></button>
       <div class="catstack">
         <button class="cat" type="button" data-cat="rank"><span class="vname">排行榜</span><span class="cnt">9 款 · 5 项</span></button>
         <button class="cat" type="button" id="styleBtn" data-cat="style"><span class="vname">风格</span><span class="cnt">7 套外观</span></button>
@@ -191,30 +205,30 @@ body.dark.mode-dragon .intro{color:#d3c6e2}
   <div id="statBody"></div>
   <div class="row"><button id="statClose" type="button" class="ghost">关 闭</button></div>
 </div></div>
-<script src="rank.js"></script>
+<script src="leaderboard.js"></script>
 <script>var DATA={mini:{name:'小游戏',items:[
-  {n:'拔出石剑',d:'八段八种拔法，每下进度随机；失手会整段清零，剑还越玩越长',u:'shijian.html',c:'sword'},
-  {n:'谷歌小猫',alt:'红狗上云霄',altD:'目前还只是半成品，操纵红狗向上跳跃，到达顶峰',d:'经典的谷歌小恐龙玩法',u:'lm.html',altU:'hg.html',c:'lm'},
-  {n:'葱容道',d:'经典小游戏，大小 3×3 到 12×12，可自定义图片',u:'dacong.html',c:'dc'},
-  {n:'土豆保龄球',d:'使用土豆击杀所有僵尸，为科学家争取时间研制出血清拯救世界',u:'tudou.html',c:'td'},
-  {n:'我要摸泪',d:'打开贝壳寻找海洋之泪，在寻找海洋之泪的途中，躲避甲鱼和海浪，强化自己',u:'teyi.html',c:'ocean'},
-  {n:'愤怒的小石',d:'操纵各种石头，将易拉罐砸瘪',u:'shihan.html',c:'ss'},
-  {n:'地龙模拟器',d:'吞丹药，避鳞甲，最后蜕皮化形',u:'qiuyin.html',c:'dragon'}]},
+  {n:'拔出石剑',d:'八段八种拔法，每下进度随机；失手会整段清零，剑还越玩越长',u:'stone-sword.html',c:'sword'},
+  {n:'谷歌小猫',alt:'红狗上云霄',altD:'目前还只是半成品，操纵红狗向上跳跃，到达顶峰',d:'经典的谷歌小恐龙玩法',u:'chrome-dino.html',altU:'red-dog.html',c:'lm'},
+  {n:'葱容道',d:'经典小游戏，大小 3×3 到 12×12，可自定义图片',u:'onion-puzzle.html',c:'dc'},
+  {n:'土豆保龄球',d:'使用土豆击杀所有僵尸，为科学家争取时间研制出血清拯救世界',u:'potato-bowling.html',c:'td'},
+  {n:'我要摸泪',d:'打开贝壳寻找海洋之泪，在寻找海洋之泪的途中，躲避甲鱼和海浪，强化自己',u:'ocean-tears.html',c:'ocean'},
+  {n:'愤怒的小石',d:'操纵各种石头，将易拉罐砸瘪',u:'angry-stones.html',c:'ss'},
+  {n:'地龙模拟器',d:'吞丹药，避鳞甲，最后蜕皮化形',u:'earth-dragon.html',c:'dragon'},
+  {n:'挖钻石',d:'像素沙盒挖矿，挖得越深越值钱；无尽模式一直挖下去',u:'dig-diamonds.html',c:'stonepit'}]},
 prank:{name:'恶搞',items:[
-  {n:'安卓番茄',d:'旋转的番茄⚡',u:'tomato.html',c:'tomato'},
-  {n:'十八码斗罗',d:'九十一级强攻系十八码斗罗',u:'brother-B.html',c:'bk'},
-  {n:'制取甲鱼',d:'实验室制取甲鱼，通过 H+O+O+□ 的方式制取你的甲鱼',u:'jiayu.html',c:'ink'}]},
-more:{name:'更多',items:[
-  {n:'挖钻石',d:'像素沙盒挖矿，挖得越深越值钱；无尽模式一直挖下去',u:'mc.html',c:'stonepit'}]},
+  {n:'安卓番茄',d:'旋转的番茄⚡',u:'spinning-tomato.html',c:'tomato'},
+  {n:'十八码斗罗',d:'九十一级强攻系十八码斗罗',u:'douluo-brother.html',c:'bk'},
+  {n:'制取甲鱼',d:'实验室制取甲鱼，通过 H+O+O+□ 的方式制取你的甲鱼',u:'lab-turtle.html',c:'ink'}]},
+more:{name:'更多',items:[]},
 style:{name:'风格',items:[
   {n:'初始',k:'default'},
   {n:'纯白',k:'white'},
-  {n:'黑色',k:'dark'},
+  {n:'暗色',k:'dark'},
   {n:'柠黄',k:'yellow'},
   {n:'浅绿',k:'green'},
   {n:'纯蓝',k:'blue'},
   {n:'幻紫',k:'violet'}]},
-rank:{name:'排行榜',items:[{n:'排行榜',d:'全部游戏 · 每款 5 项数据 · 云端与本机记录',u:'rank.html',c:''}]}};
+rank:{name:'排行榜',items:[{n:'排行榜',d:'全部游戏 · 每款 5 项数据 · 云端与本机记录',u:'leaderboard.html',c:''}]}};
 
 var E=function(s){return document.querySelector(s)},
   SC=E('#scene'),SX=SC.getContext('2d'),FG=E('#fg'),FX=FG.getContext('2d'),GC=E('#grass'),
@@ -223,8 +237,8 @@ var E=function(s){return document.querySelector(s)},
   items=[],nodes=[],cur=0,tgt=0,drag=null,timer=null,RAD=0,kai=0,spin=0,ang=0,speed=5.72,saf=0,halt=0,lastIdx=-1,STEP=92,catName='',
   BG={},bTick=null,bKind='',bRaf=0,bLast=0;
 
-function idx(){var n=items.length;return ((Math.round(tgt)%n)+n)%n}
-function loopAt(i){var n=items.length;return ((i-cur+n/2)%n+n)%n-n/2}
+function idx(){var n=items.length;if(!n)return 0;return ((Math.round(tgt)%n)+n)%n}
+function loopAt(i){var n=items.length;if(!n)return 0;return ((i-cur+n/2)%n+n)%n-n/2}
 function measure(){RAD=W.clientHeight*.5}
 function paint(){
   if(!nodes.length)return;
@@ -764,9 +778,11 @@ function toggleKai(){
 
 /* ---------- 轮盘 ---------- */
 function build(k){
-  items=DATA[k].items;nodes=[];lastIdx=-1;catName=DATA[k].name;
+  items=DATA[k].items||[];nodes=[];lastIdx=-1;catName=DATA[k].name;
   W.innerHTML='';BAR.textContent=catName;TAG.textContent='属于 · '+catName;
   GO.textContent=(catName==='风格')?'使用':'开始';
+  GO.disabled=!items.length;
+  if(!items.length){NAME.textContent='（暂无）';INTRO.textContent='这一栏先留空';TAG.textContent='属于 · '+catName;grassHide();bg('');document.body.classList.remove('mode-dragon','mode-sword');CARD.style.backgroundImage='';}
   items.forEach(function(it){
     var b=document.createElement('button');
     b.type='button';b.className='item';
@@ -821,6 +837,7 @@ window.addEventListener('resize',function(){measure();paint();if(G.length)grassS
 /* ---------- 主题 / 路由 ---------- */
 function applyTheme(t){
   document.body.classList.toggle('dark',t==='dark');
+  document.documentElement.classList.toggle('dark',t==='dark');
   TM.textContent=t==='dark'?'☀️':'🌙';
   try{localStorage.setItem('mt-theme',t)}catch(e){}
   paint();
@@ -841,12 +858,12 @@ try{saved=localStorage.getItem('mt-theme')||'light'}catch(e){}
 applyTheme(saved==='dark'?'dark':'light');
 function route(){
   var k=(location.hash||'').replace('#','');
-  if(k==='rank'){location.href='rank.html';return}
+  if(k==='rank'){location.href='leaderboard.html';return}
   if(DATA[k]){HOME.style.display='none';CATV.style.display='flex';BK.style.display='';build(k)}
   else{cancelAnimationFrame(saf);bg('');grassHide();document.body.classList.remove('mode-dragon');document.body.classList.remove('mode-sword');CATV.style.display='none';HOME.style.display='flex';BK.style.display='none'}
 }
 document.querySelectorAll('.cat').forEach(function(b){b.addEventListener('click',function(){
-  if(b.dataset.cat==='rank'){location.href='rank.html';return}
+  if(b.dataset.cat==='rank'){location.href='leaderboard.html';return}
   location.hash='#'+b.dataset.cat;
 })});
 BK.addEventListener('click',function(){location.hash=''});

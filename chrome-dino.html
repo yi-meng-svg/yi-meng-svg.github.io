@@ -10,9 +10,9 @@
     -webkit-user-select:none;user-select:none}
   #c{display:block;width:100%;height:100%;touch-action:none}
 </style>
-<link rel="stylesheet" href="mt.css">
+<link rel="stylesheet" href="shared.css">
 <script>window.MT_CFG={id:'lm',name:'谷歌小猫',unit:'分',sub:'距离',desc:'小恐龙跑酷，跳过仙人掌和飞鸟，跑得越远分越高。'};</script>
-<script src="mt.js"></script>
+<script src="shared.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -157,7 +157,7 @@ function draw(){
     ct.fillText('点击重新开始',W/2,GY-150);}
 
   ct.textAlign='left';ct.textBaseline='top';
-  homeBtn();
+  // homeBtn(); 已禁用左上角返回
   if(err){ct.fillStyle='#c0392b';ct.font='12px system-ui,sans-serif';
     ct.fillText('出错了：'+err.slice(0,60),12,H-28);}
 }

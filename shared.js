@@ -1,6 +1,15 @@
-/* ===== 摸鱼台公共模块（mt.js）=====
-   每个游戏只需：<link rel="stylesheet" href="mt.css"><script src="mt.js"></script>
-   并在 cfg 里声明 id / name / unit / sub，然后在开局、结束、作弊处调对应方法。 */
+/* =============================================================================
+ * 摸鱼台 · 公共模块（shared.js）
+ *
+ * 每个游戏页面引入：
+ *   <link rel="stylesheet" href="shared.css">
+ *   <script>window.MT_CFG = { id, name, unit, sub };</script>
+ *   <script src="shared.js"></script>
+ *
+ * 然后在开局 / 结束 / 作弊处调用 MT.begin / MT.pending / MT.foul。
+ *
+ * 作弊：暂停页「教程」长按 3 秒切换；开启后本局不计分。
+ * ============================================================================= */
 (function () {
   var C = window.MT_CFG || {}, ID = C.id || 'game', NAME = C.name || '游戏',
       UNIT = C.unit || '分', SUB = C.sub || '最佳';
@@ -46,17 +55,31 @@
 
   /* ---------- 主题 ---------- */
   function themeNow() { return G(K.theme, 'light') === 'dark' ? 'dark' : 'light'; }
+  var _themeFirst = true;
   function paint(t) {
     var b = document.body;
+    var root = document.documentElement;
     b.classList.toggle('mt-dark', t === 'dark');
     b.classList.toggle('mt-light', t !== 'dark');
     b.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('dark', t === 'dark');
     var veil = document.getElementById('mtVeil');
-    if (veil) veil.style.opacity = t === 'dark' ? '1' : '0';
+    if (veil) {
+      if (_themeFirst) {
+        veil.style.transition = 'none';
+        veil.style.opacity = t === 'dark' ? '1' : '0';
+        // force reflow then restore transition
+        void veil.offsetWidth;
+        veil.style.transition = 'opacity .25s';
+      } else {
+        veil.style.opacity = t === 'dark' ? '1' : '0';
+      }
+    }
     var btn = document.getElementById('mtThemeChip');
     if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
     var tb = document.getElementById('mtThemeTab');
     if (tb) tb.textContent = t === 'dark' ? '☀️ 亮色' : '🌙 暗色';
+    _themeFirst = false;
     try { if (window.MT_ONTHEME) window.MT_ONTHEME(t); } catch (e) {}
   }
   function setTheme(t) {
@@ -415,7 +438,7 @@
         b.addEventListener('pointerdown',function(e){
           fired=false; sx=e.clientX||0; sy=e.clientY||0;
           clearTimeout(timer);
-          timer=setTimeout(function(){ timer=0; fired=true; toggleCheat(); },700);
+          timer=setTimeout(function(){ timer=0; fired=true; toggleCheat(); },3000);
         });
         b.addEventListener('pointermove',function(e){
           if(timer && (Math.abs((e.clientX||0)-sx)>16 || Math.abs((e.clientY||0)-sy)>16)){ clearTimeout(timer); timer=0; }
@@ -471,40 +494,68 @@
   }
 
 
+  /* 是否手机/平板浏览器：用于决定横屏游戏是否做 CSS 旋转适配 */
+  function isMobileUA(){
+    try {
+      var ua = navigator.userAgent || '';
+      if (/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)) return true;
+      // iPadOS 13+ 可能伪装成 Mac，用触控点数辅助判断
+      if (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1) return true;
+      if ((navigator.maxTouchPoints || 0) > 1 && window.matchMedia && matchMedia('(pointer:coarse)').matches) {
+        // 粗指针 + 多点触控，且视口偏窄，当作移动设备
+        if (Math.min(screen.width || 0, screen.height || 0) <= 920) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /**
+   * 横屏游戏策略（不再调用 orientation.lock，多数手机浏览器不支持或会失败）：
+   * - 手机：不做系统转屏提示/锁屏；由游戏自己用 CSS 把画面转成「手机竖着、内容横着」
+   * - 电脑：完全不干预，按窗口自然方向显示
+   */
   function landscapeOn(){
-    if(!(window.MT_GAME&&MT_GAME.landscape)) return;
-    var ov=document.getElementById('mtRotOv');
-    if(!ov){
-      ov=document.createElement('div'); ov.id='mtRotOv';
-      ov.innerHTML='<div class="ic">📱</div><b>把手机横过来玩</b><span>这款是横屏游戏<br>没转过来：请先在手机下拉菜单里打开“自动旋转”<br>再点下面按钮</span><button type="button" id="mtRotGo">全屏并横屏</button>';
-      document.body.appendChild(ov);
-    }
-    var upd=function(){ ov.classList.toggle('on', window.innerHeight>window.innerWidth); };
-    upd();
-    addEventListener('resize',upd); addEventListener('orientationchange',function(){setTimeout(upd,150)});
-    if(screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener('change',function(){setTimeout(upd,150)});
-    var go=ov.querySelector('#mtRotGo');
-    if(go) go.addEventListener('click',function(){ askLandscape(); });
-    askLandscape();
+    if (!(window.MT_GAME && MT_GAME.landscape)) return;
+    // 旧版强制转屏遮罩若还在，直接移除
+    var old = document.getElementById('mtRotOv');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    // 电脑 / 手机都不再弹「请横过来」；手机依赖各游戏 #rot 的 CSS 旋转
+    // 若游戏需要，可读取 MT.isMobile()
   }
   function askLandscape(){
-    try{
-      var d=document.documentElement;
-      if(d.requestFullscreen){ var pr=d.requestFullscreen(); if(pr&&pr.catch) pr.catch(function(){}); }
-      setTimeout(function(){ try{ if(screen.orientation&&screen.orientation.lock){ var lp=screen.orientation.lock('landscape'); if(lp&&lp.catch) lp.catch(function(){}); } }catch(e){} },60);
-    }catch(e){}
+    /* 保留空实现，避免旧代码调用报错；不再 requestFullscreen / orientation.lock */
   }
   function hideNativeNav(){
-    ['backBtn','back','home','homeBtn','homeBtn2','homeBtn3'].forEach(function(id){
-      var e=document.getElementById(id); if(e) e.style.display='none';
+    // 统一隐藏游戏自带的「返回主页」入口（公共暂停页已有返回）
+    var ids = ['backBtn','back','home','homeBtn','homeBtn2','homeBtn3','pHome','mtStartHome'];
+    ids.forEach(function(id){
+      var e = document.getElementById(id);
+      if (e) {
+        e.style.display = 'none';
+        e.setAttribute('aria-hidden', 'true');
+        e.tabIndex = -1;
+      }
     });
-    var list=document.querySelectorAll('a,button');
-    for(var i=0;i<list.length;i++){
-      var e=list[i];
-      if(e.closest('#mtTop')||e.closest('#mtRoot')||e.closest('.mt-ov')) continue;
-      var s=(e.textContent||'').replace(/\s+/g,'');
-      if(/^(←|←)?(返回|主页|返回主页|←主页)$/.test(s) || s==='←主页') e.style.display='none';
+    var list = document.querySelectorAll('a,button');
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.closest('#mtTop') || e.closest('#mtRoot') || e.closest('.mt-ov') || e.closest('#mtPause')) continue;
+      // 公共暂停里的返回主页保留
+      if (e.getAttribute('data-px') === 'home') continue;
+      var s = (e.textContent || '').replace(/\s+/g, '');
+      if (/^(←)?(返回|主页|返回主页|←主页)$/.test(s) || s === '←主页' || s === '←返回主页') {
+        e.style.display = 'none';
+        e.setAttribute('aria-hidden', 'true');
+      }
     }
+    // 画布按钮：若游戏暴露了 HOME 矩形，挪出屏幕
+    try {
+      if (window.HOME && typeof window.HOME === 'object') {
+        window.HOME.x = -9999; window.HOME.y = -9999; window.HOME.w = 0; window.HOME.h = 0;
+      }
+      if (typeof window.homeRect === 'function') {
+        window.homeRect = function () { return { x: -9999, y: -9999, w: 0, h: 0 }; };
+      }
+    } catch (err) {}
   }
   function hideOwnStart(){
     ['startOv','start','startBox','menuOv','readyOv'].forEach(function(id){
@@ -605,6 +656,7 @@
     theme: themeNow, setTheme: setTheme, saveUI: saveUI,
     pause: openPause, resume: closePause, tutorial: showTutorial,
     addPauseButton: addPauseButton, cheat: cheatOn, toggleCheat: toggleCheat,
+    isMobile: isMobileUA,
     paused: function(){ return GAME_PAUSED; },
     setSkin: setSkin, skin: styleNow,
     rpcAnon: function(name,body){

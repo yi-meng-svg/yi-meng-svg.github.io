@@ -75,9 +75,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .cd p{margin:2px 0 0;font-size:10px;line-height:1.42;color:#4a4d52;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #cxBack{flex:0 0 auto;height:36px;font-size:12px;padding:0 20px}
 </style>
-<link rel="stylesheet" href="mt.css">
+<link rel="stylesheet" href="shared.css">
 <script>window.MT_CFG={id:'shihan',name:'愤怒的小石',unit:'分',sub:'波次',desc:'拉弹弓瞄准，把石头砸向易拉罐堆，砸瘪越多分越高。'};</script>
-<script src="mt.js"></script>
+<script src="shared.js"></script>
 </head>
 <body>
 <div id="rot">
@@ -140,9 +140,18 @@ var G=700,SP=11.5,PMAX=64,BOOMR=76,FROSTR=60;
 
 var S={view:'start',cxFrom:'start',time:0,score:0,wave:1,cans:[],builds:[],shots:[],fx:[],debris:[],pops:[],ammo:{rock:0,pellet:0,hot:0,cold:0,slam:0,swell:0,homes:0,ghost:0,bounce:0,homing:0},drag:null,sel:0,cd:0,loaded:null,clearT:0,shotsIn:0,shake:0,tipTxt:null,cheat:0,toast:null,guest:5,dualHit:0,fires:[],slowNext:0};
 
+function isMobile(){
+  try{ if(window.MT&&MT.isMobile) return !!MT.isMobile(); }catch(e){}
+  var ua=navigator.userAgent||'';
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1) return true;
+  return false;
+}
 function layout(){
   var vw=innerWidth,vh=innerHeight;
-  portrait=vh>vw;
+  /* 仅手机竖屏时 CSS 旋转成横屏内容；电脑始终不旋转 */
+  var mobile=isMobile();
+  portrait=mobile && vh>vw;
   rot.style.width=(portrait?vh:vw)+'px';
   rot.style.height=(portrait?vw:vh)+'px';
   rot.style.transform=portrait?('translate('+vw+'px,0) rotate(90deg)'):'none';
@@ -839,12 +848,42 @@ function loadStone(){
   }
   S.loaded={type:S.sel,x:SX,y:SY};
 }
+function clampPull(dx,dy,r){
+  /* 弹弓拉力限制：不能拖到地面以下，否则松手瞬间就判定落地，看起来像「没弹出去」 */
+  r = r || 10;
+  var maxDy = GY - SY - (r + 8);
+  if (maxDy < 8) maxDy = 8;
+  if (dy > maxDy) dy = maxDy;
+  return { dx: dx, dy: dy };
+}
+function launchVel(dx,dy,sl,gh){
+  /* 由拉弓向量算初速；限制最大仰角，并保证朝向罐堆的最小水平速度 */
+  if (gh) return { vx: 660 * sl, vy: 0 };
+  var vx = (-dx * SP) * sl;
+  var vy = (-dy * SP) * sl;
+  var minVx = 170;
+  var maxElev = 1.15; /* ~66°，再高抛物线会几乎原地砸地 */
+  var elev = Math.atan2(-vy, Math.max(vx, 0.01));
+  var power = Math.hypot(Math.max(vx, 0), vy);
+  if (power < minVx) power = minVx;
+  if (elev > maxElev) elev = maxElev;
+  if (elev < -0.35) elev = -0.35;
+  vx = Math.cos(elev) * power;
+  vy = -Math.sin(elev) * power;
+  if (vx < minVx) vx = minVx;
+  return { vx: vx, vy: vy };
+}
 function fire(dx,dy){
   if(!S.loaded)return;
   var t=STONES[S.loaded.type],gh=t.ab==='ghost',sl=S.slowNext?.6:1;
   S.slowNext=0;
   if(!S.cheat)S.ammo[t.id]--;
-  S.shots.push({x:SX+dx,y:SY+dy,vx:(gh?660:-dx*SP)*sl,vy:(gh?0:-dy*SP)*sl,r:t.r,t:t,used:0,life:0,dead:0,ang:0,
+  var pull=clampPull(dx,dy,t.r);
+  dx=pull.dx; dy=pull.dy;
+  var x=SX+dx, y=SY+dy;
+  if(y + t.r > GY - 2) y = GY - t.r - 2;
+  var v=launchVel(dx,dy,sl,gh);
+  S.shots.push({x:x,y:y,vx:v.vx,vy:v.vy,r:t.r,t:t,used:0,life:0,dead:0,ang:0,
                 intang:gh?1:0,noG:gh?1:0});
   S.loaded=null;S.cd=.38;S.shotsIn++;
   buildTray();
@@ -900,8 +939,13 @@ function step(dt){
       }
       if(s.t.ab==='bounce'&&!s.bounced){s.bounced=1;s.roll=0;s.vy=-Math.max(250,Math.abs(s.vy)*.95);burst(s.x,GY-2,'#dcf58a',5);}
       else if(s.t.ab==='bounce'){s.vy=0;s.roll=1;burst(s.x,GY-2,'#dcf58a',3);}
-      else if(Math.abs(s.vy)>60){s.vy*=-.42;s.vx*=.72;burst(s.x,GY-2,'#d9c08a',3);}
-      else{s.vy=0;s.roll=1;}
+      else if(Math.abs(s.vy)>60){
+        s.vy*=-.42;s.vx*=.72;
+        /* 在弹弓附近落地时保留一点向前速度，避免「刚出手就贴地停住」 */
+        if(s.x<SX+140 && s.vx<90) s.vx=90;
+        burst(s.x,GY-2,'#d9c08a',3);
+      }
+      else{s.vy=0;s.roll=1; if(s.x<SX+140 && Math.abs(s.vx)<40){s.vx=50;s.roll=1;}}
       if(s.t.ab==='boom'&&!s.dead){s.dead=1;boomAt(s.x,s.y-s.r,BOOMR,1);S.shake=.3;continue;}
       if(s.t.ab==='split'&&!s.used){s.used=1;splitShot(s);continue;}
       if(s.t.ab==='homes'&&!s.used){s.used=1;magnetAt(s.x,s.y-s.r);s.dead=1;burst(s.x,s.y,'#ff9fb5',8);continue;}
@@ -1155,8 +1199,9 @@ function drawDebris(){
 }
 function drawTraj(){
   if(!S.drag)return;
-  var st=STONES[S.loaded.type],dx=S.drag.dx,dy=S.drag.dy,gh=st.ab==='ghost',sl=S.slowNext?.6:1;
-  var vx=(gh?660:-dx*SP)*sl,vy=(gh?0:-dy*SP)*sl,x=SX+dx,y=SY+dy,g=gh?0:G,lim=gh?16:(st.id==='bomb'?12:8),i,n=0;
+  var st=STONES[S.loaded.type],pull=clampPull(S.drag.dx,S.drag.dy,st.r),dx=pull.dx,dy=pull.dy,gh=st.ab==='ghost',sl=S.slowNext?.6:1;
+  var v=launchVel(dx,dy,sl,gh),vx=v.vx,vy=v.vy,x=SX+dx,y=SY+dy,g=gh?0:G,lim=gh?16:(st.id==='bomb'?12:8),i,n=0;
+  if(y+st.r>GY-2)y=GY-st.r-2;
   for(i=0;i<300;i++){
     vy+=g*.028;x+=vx*.028;y+=vy*.028;
     if(y>GY-6||x>W-10||x<-30)break;
@@ -1240,6 +1285,9 @@ function updateTip(){
 function movePull(p){
   var dx=p.x-SX,dy=p.y-SY,d=Math.hypot(dx,dy)||1;
   if(d>PMAX){dx=dx/d*PMAX;dy=dy/d*PMAX;}
+  var r=(S.loaded&&STONES[S.loaded.type])?STONES[S.loaded.type].r:10;
+  var pull=clampPull(dx,dy,r);
+  dx=pull.dx; dy=pull.dy;
   S.drag.dx=dx;S.drag.dy=dy;S.loaded.x=SX+dx;S.loaded.y=SY+dy;
 }
 cv.addEventListener('pointerdown',function(e){
@@ -1450,7 +1498,7 @@ window.addEventListener('resize',function(){resize();initClouds();});
 window.addEventListener('orientationchange',function(){setTimeout(resize,180);});
 
 window.MT_TUTORIAL=[
- {h:'先横屏',p:'把手机横过来，弹弓和罐子堆才在同一个画面里。'},
+ {h:'画面方向',p:'手机竖着拿即可，游戏会自动把画面转成横向；电脑按窗口正常显示。'},
  {h:'选石头',p:'左边竖排是各种石头，点一下选中，重量和弹道都不一样。'},
  {h:'发射',p:'按住选中的石头往后拖，松手弹出去砸罐子。'},
  {h:'罐子与波次',p:'不同罐子耐久不同，砸瘪越多分越高；清完一波进下一波，越往后摆得越刁。'},

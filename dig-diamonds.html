@@ -109,9 +109,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .stat{font-size:12px;font-weight:800;letter-spacing:.08em;color:#dbe5ef;line-height:2;margin-top:10px}
 .stat b{color:#ffe08a}
 </style>
-<link rel="stylesheet" href="mt.css">
+<link rel="stylesheet" href="shared.css">
 <script>window.MT_CFG={id:'mc',name:'挖钻石',unit:'分',sub:'钻石',desc:'往下挖矿，合成更好的工具，越深矿越值钱。'};</script>
-<script src="mt.js"></script>
+<script src="shared.js"></script>
 </head>
 <body>
 <div id="rot">
@@ -698,12 +698,20 @@ function clampCam(){
 
 /* ================= 尺寸 ================= */
 var _LAYOUTCNT=0;
+function isMobile(){
+  try{ if(window.MT&&MT.isMobile) return !!MT.isMobile(); }catch(e){}
+  var ua=navigator.userAgent||'';
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1) return true;
+  return false;
+}
 function layout(){
   var vw=innerWidth||document.documentElement.clientWidth||0;
   var vh=innerHeight||document.documentElement.clientHeight||0;
   if(vw<60||vh<60){vw=screen.width||360;vh=screen.height||640}
   _LAYOUTCNT++;
-  var p=vh>vw;
+  /* 仅手机竖屏 CSS 旋转；电脑不旋转 */
+  var p=isMobile() && vh>vw;
   rot.style.width=(p?vh:vw)+'px';
   rot.style.height=(p?vw:vh)+'px';
   rot.style.transform=p?('translate('+vw+'px,0) rotate(90deg)'):'none';
