@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>劳猫向东</title>
+<style>
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f7f7f7;touch-action:none;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-user-select:none;user-select:none}
+  #c{display:block;width:100%;height:100%;touch-action:none}
+</style>
+<link rel="stylesheet" href="mt.css">
+<script>window.MT_CFG={id:'lm',name:'谷歌小猫',unit:'分',sub:'距离'};</script>
+<script src="mt.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(()=>{
+'use strict';
+const cv=document.getElementById('c'),ct=cv.getContext('2d');
+
+// 角色像素画：每行 "<个数><色号>"，. 透明 k 描边 b 深橙 o 橙 y 浅橙 w 奶白
+// x/t/w/h/b 是这一帧在 46 单位网格里的偏移与尺寸，用来对齐脚底
+const D={
+  r1:{s:'35.1o1b1o3.1o2b2.|34.2b3o1.4b2.|34.2b2o4b1o1b2.|34.2b2y1o5b2.|18.9b1y5.1o2b4o1b1o3b1.|1o3b1o5.1o24b8o1b1k1.|14b1k4b6o1b1o8b6o1b2y1k1b|2b3o6b2o3b1o2b2o1b2o2b2o1b1o2b1o2b6o1b1.1y1o1k|4b5o6b3o1b2o1b2o1b2o2b1o2b1o4b5o1.1y1o1k|1.13b4o1b2o1b2o1b2o1b6o2b3o3y1w1o1b1k|4.6b1o1.1o2b7o2y1o2y1o1y6o1b1o2y1.1w2y2b1k|12.1y1b7o1y1w1.1o1y1.3y7o2y1.4y1k1b|11.1y2b2o1b4o1w2.1y1w2.1y6o2y2o2.3b1k1.|11.4b5o1b6.1y1b3o1b2o2y2b5k2.|10.1o1b2o2b2o3b6.1b7o1y3b7.|9.1k1b2o1b1o2b1o1b1k1o5.2b2o2b2o1b1k3b7.|8.2k1.1y1o4b1k1b1k1b5k1b1k1b1o3b1k2b2o1b7.|8.1k2.1b6k2.2b4.3b1o2b1.3b1o1y1b1k6.|7.2k2.1b1k4.1k2.1k4.3k1b1o2b2.2b1y1o1b2k5.|7.2k1.2k5.1k3.1k2.1k4.1b2k4.2k2.1k1b4.|7.2k1.2k6.1k2.2k1.1k4.2k6.1k3.1k4.|8.3k8.1k1b2.1k1.4k1b7.2k3.1k3.|20.4k14.1b4k3.',x:0,t:0,w:46,h:23,b:0},
+  r2:{s:'35.3b3.1o1b1k2.|34.2b1o2b1.1o2b1k2.|34.2b1y1o6b2.|34.1o1b2y1o2b1o2b2.|18.9b1y5.1o2b1o1y4o2b1o1.|1y1o2b7.24b7o3b1.|1o11b1o5b7o1b2o7b5o2b1y1o2b|1k2b2o5b3o3b1o1b3o1b2o2b2o1b2o1b1o2b6o1b1w1y1b1k|1.4b4o6b2o1b3o1b2o1b2o2b4o4b5o1.1y1o1k|2.1k11b4o1b2o1b2o1b2o1b6o1b1o1y2o3y1w2o1k|5.6b1.1y2b9o1b1o1y8o1b3y1.3y1o1b1k|12.4b5o3y2o1w1y9o1y3.2y1b2k|10.2b1k1b1o2b3o1b1w2.1y1w1.1w1y7o2y1b4.2k1.|10.1k3b5o2b1w7.1y6o1y7k2.|9.1o1b1o1b1o1b4o2b8.1y6o1b1k8.|8.1k1b2o1b2o1b2o1b1k1o8.2b1o5b9.|7.2k1w1y1o6b1k1b9k4b2o3b8.|7.2k1.1b6k1.1k3.1k4.1k1b1.1b1k1b3o2b8.|7.1k2.1k7.1k2.2k4.1k3.2k2b1o1y1o1k7.|7.1k2.1k7.1k1o2.1k3.1k2.2k2.2k1b3.1k6.|7.3k9.1k1b1.2k2.1k2.2k1b3.2k3.1k5.|20.1k3.1k1.1k1b1.1k6.2k2.1b1k4.|21.4k2.3k8.4k4.',x:0,t:0,w:46,h:23,b:0},
+  r3:{s:'35.2b1o4.2b2.|34.4b1o1.4b2.|34.2b1o2b1o4b2.|34.2b2y6b2.|1.3b14.9b6.3b2y1o1b2o2b2.|4b1o6.1o6b1k8b1o7b7o2b1k1.|2b1o2b2o2b2o8b6o1b1o7b7o1b1o1b1k1.|3b2o6b2o3b1o2b2o1b2o2b2o1b1o2b1o2b5o2b2o2b|1.3b5o1b1o4b3o1b2o1b2o1b2o1b2o2b1o4b5o1y1o1b1k|2.5b1o6b4o1b2o1b2o1b2o1b2o1b2o2b4o4y1o1b1k|4.7b2y1b7o1b2y1b2y1b6o1b1o2y1o3y2o2b|11.1b1o3b6o2w1o2w2y6o2b1y1w1.1y2o1b1k1.|9.4b2o2b4o1w1.1w1o1w2.1w4o1b2o1b1o1y2.2o2b1.|8.1o1b2o2b2o1b3o1b1w6.1w5o2b1o1b3k1b1k1b2.|7.2b3o1b1o1b2o2b1k1b7.1w4o2b1o3b1k1b2o1b1k1.|6.1k1b3o2b1o1b2o1b2k1o8.1o2b1o1b1o2b2o1b1k1b1y2.1k|5.1b1k1b1y1o2k1b1o5b14k1b1o1b4o3b1.2k|4.2k1.1b2k1b6k2y1o2k11.5k1b2w1.1k2b1k|4.1k1b1.1b1k1.1o1b2y1o5k17.1b2k2.3k1.|5.3k2.1k1.1y2k24.4k3.|10.1k2.1k32.|10.3k33.',x:0,t:0,w:46,h:22,b:0},
+  r4:{s:'35.1y2b3.1o2b2.|35.1b1o2b1.1y2b1k2.|34.1o1b2y5b1k2.|34.1o1b2y1o5b2.|18.1o9b6.2b4o1b1o3b1.|1y4b5.1o24b9o1b1.|6b3o6b1k3b6o1b2o7b6o1b2y2b|1k1b3o2b1o2b4o2b2o1b6o1b2o2b1o2b1o1b6o1b1w1y1o1k|1.5b3o6b3o1b6o1b2o1b2o1b2o1b1o1b5o1w1y1o1k|3.12b3o1b3o1b8o1b2o1b1o1y2o4y1o2b|5.5b2.2b9o1y2o1y8o1b3y1.1w2y1o2b|12.2b1o2b5o1y1.1y1o1w1y8o1b1y3.3y2k|12.2b2o1b4o1y2.2y2.2y8o5b1o1k1.|11.3b6o1b1o7.1w4o1b1o1y1b4k1b1k2.|10.2b7o2b1y7.1y4o2b1o1k1b1o6.|9.1b2o1b2o2b1o1b1k2b7.2b1o4b1k4b5.|8.1k1b1w1y6b1k1b10k3b3o3b1o3b3.|8.1k2.1o1b1k1b4k1b1k10.1k1b3o2b1k1b2o2k2.|7.2k2.2k2.2k2.1b1k11.2b4o2k1b1y2.1k1.|7.2k2.1k3.2k1.2k14.2k1w1y1k1.2k1.1b2.|7.2k2.1k4.1k2.2k14.1k1b1o2.1k1.2k2.|7.5k4.2k2.1b1k14.2k2.1k5.|17.5k16.3k5.',x:0,t:0,w:46,h:23,b:0},
+  up:{s:'34.2k4.2k4.|34.1k1b1k2.1k1b1k4.|33.1k1o1y1b3k1o1k4.|33.1k1o1y1o4b1k4.|32.1k1b5o2b2k3.|32.1k8o1b1k3.|29.4k2b3o1b4o1b2.|25.3k4b1k5o1b3o1b3.|24.2k3b1o2b1k2b4o1y2o1b3.|21.2k2b2o1b2o1b1o2b6o3b1k2.|19.2k3b6o1b2o2b2o2y1o2k1b1k2.|18.2k1b9o1b5o1y1.1k2.2k3.|17.1k2b14o2b1y1k3.1k4.|1.3k12.1k1b16o1b4k2b2k3.|2.1k1.6k1b4k2b7o1b10o1b1k6b1o1b1.|1k2.10b1k1b1o1b3o1b3o1b1o5y3o1b1o1b2o3b2o2k|2.1k2b4o1b3o2b1o1b4o1b1o3y5.8b1y1.2b1.1k1.|1.4k9b2o1b6o1y1w5.9k3.1k3.|3.6k2.2k4o1b4o2y4.2k1.1k7.3k3.1k|12.1k1b7o1y1w3.4k10.3k3.|12.1k2b6o1y3.3k18.|12.1b2o1b3o2b2.3k20.|12.1b4o3b4k22.|11.1b1o1b3o3b3k23.|10.1k3o1b3o3b2k23.|9.1k1b4o2b1k1.2k25.|8.1k2o2b1o1b1k2.2k26.|9.3o3k1.2k28.|8.1k2o1k1.1o2k30.|8.1y2o1k2.1k31.|9.1w1y1k34.|10.1k35.|7.1k2.1k3.1k31.|8.2k1b1.2k32.',x:0,t:0,w:46,h:34,b:0},
+  dn:{s:'35.2k4.2k3.|34.1k1b2k3.1b1k3.|34.1k1o1y1k1.2k1o1k3.|34.1k1o1y1o3b2k3.|33.1k1b4o1b1o1b1k3.|32.2k8o2k2.|27.6k1b4o2b3o1k2.|21.7k7b4o1b3o1k2.|19.2k7b3o1b1o1b4o4y1b1k2.|19.3b2o2b1o2b2o1b1o3b1o1y3.1o1b3.|18.1b1o2b1o3b1o2b2o1b2o2b1o1w3.1o1b3.|1.2k12.1k3b2o1b1o3b10o2y3.2k3.|4.1k3.5k2.1b2o1b5o2b9o1y6.2k2.|1k1.2b3k6b2k1b2o1b5o2b2o1b7o1y1k4.1b2k1.|1k1.3b4o2b2o1k3b10o3y1o1b1.1w3o3b1k1.1b1k1.1k|1.1k1.2k9b2o1b9o1w2.1w1y2k2b3o2w1b3k1.1k|3.3k2.1k3.1k1b11o1y4.2k1.1k3b2k3.2k2.|12.1k1b10o1y4.11k2.4k|11.1k2b8o2y1b5k10.3k3.|11.1k3o2b2o2b1y1o4k19.|11.1k1b3o1b2o2b4k21.|11.2b5o1b2.1k24.|10.1k1b2y1o1y1o2b2k25.|10.1k1o2y1w1.2k2b26.|9.1k1.1w1o1b1o2k1b2k26.|12.2o3b2k27.|12.2k1b4k27.|10.1b1k1.2o1k30.|9.1k1o1k1.1o1b31.|9.1o1y1k1.1b2k30.|11.1k1.1b1k31.|8.1k2.1k1.1b1k31.|9.1k36.',x:0,t:0,w:46,h:33,b:1},
+  dd:{s:'8.7k31.|5.1y3k2o2b2o1k5.2k23.|4.2k1b3o3b2o1b2k1o1b2o2b4k18.|3.1k4o1k5.2k3o1b2o3b2o1b1k17.|3.3o1k7.1k4o1b2o3b3o1b1k6.1k1b1k7.|1.1k2o1b1k8.2b3o1b3o1b3o2b2o2k3.1b1y1o3k1b1k2.|1k1.1o1b1k9.1o2b2o1b3o1b2o2b2o2b1o1k1.1k1o1y1o3k1b1k2.|1k9.4k2o2b5o1b2o1b2o3b1o2b4o2b1o1k3.|9.1k3o2b2o2b2o1k3o1b3o2b2o1b6o1b1o2k2.|9.1k4o2b2o1b1o2k3o1b2o2b3o4b2o1k2o1b1k2.|8.2k1y1b3o1b3o1b1k7o1b4o1b5o1k2o1y1k2.|8.1k1.1y1.2k4o1.1k1.2y1w1y8o3b7o1k2.|7.1k4.1b1o1k1.3k1o1k3.3w1y10o2w1o2b1k2.|6.1k5.1b1o1k1.2b3k2.1k1.1k1.2w5o1b1o1y2w3b1o1k2.|6.1k2.1k1.1k1y1w1k1.2k8.2k1y2w2o2b1o1w3.1w1y1k3.|7.3k3.2k13.4k1o1b2y1w1k1.2k5.|11.3k17.2k1y1w1y1b1k1.2b1k4.|32.2k1.1b2o2k2o1k3.|34.1k1b3o2k2b1k2.|35.2k3o2k1b1o1k1.|36.2k1y1w1.1k1.1y1.1k|38.1k4.3k|39.1k6.|40.3k3.',x:0,t:0,w:46,h:24,b:0}
+};
+const DAY=['#241a12','#7a3d10','#e59a3e','#f8c778','#f6f2e2'],
+      NIT=['#f4ece0','#e6c69c','#ffd08a','#ffe2ba','#3a2a1f'],
+      CH='.kboyw', RE=/(\d+)([.kboyw])/g;
+for(const k in D){const f=D[k];f.p=[];
+  let y=0;
+  for(const L of f.s.split('|')){
+    let x=0,m;RE.lastIndex=0;
+    while((m=RE.exec(L))){const c=CH.indexOf(m[2]),w=+m[1];
+      if(c>0&&w>0)f.p.push({x,y,w,c:c-1});x+=w;}
+    y++;
+  }
+}
+const CACT_S=['...XXX...','...XXX...','...XXX...','XX.XXX...','XX.XXX.XX','XX.XXX.XX','XX.XXX.XX','XXXXXX.XX','...XXXXXX','...XXX...','...XXX...'],
+      CACT_L=['....XXX....','....XXX....','....XXX....','....XXX....','.XX.XXX....','.XX.XXX.XX.','.XX.XXX.XX.','.XX.XXX.XX.','.XXXXXX.XX.','....XXXXXX.','....XXX....','....XXX....','....XXX....'],
+      CLOUD=['....XX......','..XXXXXX....','.XXXXXXXXX..','XXXXXXXXXXXX','.XXXXXXXXXX.'];
+
+const K={g:1400,jv:560,v0:380,x0:60,cs:2,ocs:4,gy:.78};
+// 隐私模式 / 禁用 Cookie 的浏览器读 localStorage 会抛错，必须包住，否则整段脚本中止（白屏）
+const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let W,H,GY,dpr,st='ready',dist=0,sc=0,best=+(LS.g('dinoBest')||0),
+    sp=K.v0,gap=520,tick=0,dy=0,vy=0,dead=0,obs=[],cl=[],gx=0,last=0,acc=0,night=0,err='';
+const rnd=(a,b)=>a+Math.random()*(b-a),
+      ink=()=>night?'#e8e8e8':'#535353',
+      bgc=()=>night?'#1b1b1b':'#f7f7f7',
+      HOME={x:12,y:12,w:74,h:30};
+
+function reset(rdy){dist=0;sc=0;sp=K.v0;gap=520;dy=0;vy=0;dead=0;obs=[];cl=[];gx=0;tick=0;night=0;st=rdy?'ready':'run';MT.begin();}
+function resize(){
+  W=Math.max(1,window.innerWidth||document.documentElement.clientWidth||360);
+  H=Math.max(1,window.innerHeight||document.documentElement.clientHeight||640);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  GY=Math.round(H*K.gy);
+  dpr=Math.min(window.devicePixelRatio||1,2.5);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ct.setTransform(dpr,0,0,dpr,0,0);ct.imageSmoothingEnabled=false;
+  if(st==='ready')reset(true);
+  draw();
+}
+function jump(){if(st==='run'&&dy<=0)vy=-K.jv;}
+function spawn(){
+  if(Math.random()<.62){const n=1+Math.floor(Math.random()*3),w=10*n*K.ocs;
+    obs.push({t:'s',x:W+20,w,h:44,top:GY-44,n});}
+  else{const n=1+Math.floor(Math.random()*2),w=12*n*K.ocs;
+    obs.push({t:'l',x:W+20,w,h:52,top:GY-52,n});}
+  gap=sp*rnd(.95,1.7);
+}
+// 碰撞箱取奔跑帧的身体范围，不含尾巴
+const BODY={ix:.32,iw:.60,ih:.80};
+const box=()=>{const f=D.r1,w=f.w*K.cs,h=f.h*K.cs;
+  return{x:K.x0+w*BODY.ix,y:GY-dy-h*BODY.ih,w:w*BODY.iw,h:h*BODY.ih}};
+
+function step(dt){
+  tick+=dt;
+  if(st!=='over'){gx-=(st==='run'?sp:60)*dt;if(gx<=-24)gx+=24;}
+  for(const c of cl)c.x-=(st==='run'?sp*.28:30)*dt;
+  cl=cl.filter(c=>c.x>-70);
+  if(!cl.length||(st==='run'&&Math.random()<.004&&cl.length<4))
+    cl.push({x:W+30,y:rnd(H*.12,H*.42),s:rnd(.8,1.3)});
+  if(st!=='run')return;
+  sp=Math.min(900,K.v0+dist*.006);dist+=sp*dt;sc=Math.floor(dist/12);
+  night=Math.floor(sc/700)%2;
+  if(vy!==0||dy>0){dy-=vy*dt;vy+=K.g*dt;if(dy<=0){dy=0;vy=0;}}
+  for(const o of obs)o.x-=sp*dt;
+  obs=obs.filter(o=>o.x+o.w>-40);
+  gap-=sp*dt;if(gap<=0)spawn();
+  const d=box();
+  for(const o of obs){
+    const ox=o.x+5,oy=o.top+6,ow=o.w-10,oh=o.h-6;
+    if(d.x<ox+ow&&d.x+d.w>ox&&d.y<oy+oh&&d.y+d.h>oy){
+      st='over';dead=1;best=Math.max(best,sc);LS.s('dinoBest',best);MT.pending(sc,Math.round(dist));return;
+    }
+  }
+}
+
+function pix(gr,x,y,s,col){
+  ct.fillStyle=col;
+  for(let j=0;j<gr.length;j++)for(let i=0;i<gr[j].length;i++)
+    if(gr[j][i]==='X')ct.fillRect(x+i*s,y+j*s,s+.5,s+.5);
+}
+function spr(k,X,bot){
+  const f=D[k],P=night?NIT:DAY,s=K.cs,x0=X+f.x*s,y0=bot-(f.h+f.b)*s;
+  for(const r of f.p){ct.fillStyle=P[r.c];ct.fillRect(x0+r.x*s,y0+r.y*s,r.w*s+.5,s+.5);}
+}
+function key(){
+  if(dead)return 'dd';
+  if(dy>0)return vy<0?'up':'dn';
+  return ['r1','r2','r3','r4'][Math.floor(tick*9)%4];
+}
+function homeBtn(){
+  ct.fillStyle=night?bgc():'#ffffff';
+  ct.fillRect(HOME.x,HOME.y,HOME.w,HOME.h);
+  ct.strokeStyle=ink();ct.lineWidth=1.5;
+  ct.strokeRect(HOME.x+.75,HOME.y+.75,HOME.w-1.5,HOME.h-1.5);
+  ct.fillStyle=ink();ct.font='600 14px system-ui,sans-serif';
+  ct.textAlign='center';ct.textBaseline='middle';
+  ct.fillText('← 主页',HOME.x+HOME.w/2,HOME.y+HOME.h/2+1);
+}
+function draw(){
+  ct.fillStyle=bgc();ct.fillRect(0,0,W,H);
+  const ccol=night?'#4a4a4a':'#cfcfcf';
+  for(const c of cl)pix(CLOUD,c.x,c.y,3*c.s,ccol);
+  ct.fillStyle=ink();ct.fillRect(0,GY,W,3);
+  for(let x=gx;x<W;x+=36)ct.fillRect(x,GY+8,16,2);
+  const ocol=night?'#8a8a8a':'#4a4a4a';
+  for(const o of obs){
+    const g=o.t==='l'?CACT_L:CACT_S,off=o.t==='l'?12:10;
+    for(let k=0;k<o.n;k++)pix(g,o.x+k*off*K.ocs,o.top,K.ocs,ocol);
+  }
+  spr(key(),K.x0,GY-dy);
+
+  ct.font='700 16px "Courier New",monospace';
+  ct.textAlign='right';ct.textBaseline='top';
+  ct.fillStyle=night?'#8f8f8f':'#9a9a9a';
+  ct.fillText('HI '+String(best).padStart(5,'0')+'  '+String(sc).padStart(5,'0'),W-16,18);
+
+  ct.textAlign='center';ct.textBaseline='middle';ct.fillStyle=ink();
+  if(st==='ready'){ct.font='700 18px system-ui,sans-serif';
+    ct.fillText('按空格 / 点击画面 开始',W/2,GY-160);}
+  if(st==='over'){ct.font='800 26px "Courier New",monospace';
+    ct.fillText('G A M E   O V E R',W/2,GY-200);
+    ct.font='600 15px system-ui,sans-serif';
+    ct.fillText('点击重新开始',W/2,GY-150);}
+
+  ct.textAlign='left';ct.textBaseline='top';
+  homeBtn();
+  if(err){ct.fillStyle='#c0392b';ct.font='12px system-ui,sans-serif';
+    ct.fillText('出错了：'+err.slice(0,60),12,H-28);}
+}
+
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){
+    e.preventDefault();
+    if(st==='ready')reset(false);
+    else if(st==='over'){if(!e.repeat)reset(false);}
+    else jump();
+  }
+},{passive:false});
+
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x>=HOME.x-4&&x<=HOME.x+HOME.w+4&&y>=HOME.y-4&&y<=HOME.y+HOME.h+4){
+    location.href='index.html';return;
+  }
+  if(st==='ready'||st==='over')reset(false);else jump();
+},{passive:false});
+
+function loop(t){
+  try{
+    if(!last)last=t;
+    acc+=Math.min((t-last)/1000,.1);last=t;
+    while(acc>=1/60){step(1/60);acc-=1/60;}
+    draw();
+  }catch(e){err=String(e&&e.message||e);}
+  requestAnimationFrame(loop);
+}
+
+addEventListener('error',e=>{err=String((e&&e.message)||'error');});
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,100));
+resize();reset(true);requestAnimationFrame(loop);
+
+window.__dbg=()=>({state:st,score:sc,best,speed:Math.round(sp),dy:Math.round(dy),obs:obs.length,night,box:box()});
+window.__obs=()=>obs.map(o=>({x:Math.round(o.x),w:o.w,top:o.top}));
+})();
+</script>
+</body>
+</html>
