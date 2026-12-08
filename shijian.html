@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>拔出石剑</title>
+<link rel="stylesheet" href="mt.css">
+<script>window.MT_CFG={id:'shijian',name:'拔出石剑',unit:'分',sub:'回退',lowerBetter:true,desc:'八段八种拔法，每一下进度随机，失手会整段清零。'};</script>
+<script src="mt.js"></script>
+<style>
+  :root{--bg1:#f3f1ec;--bg2:#e9e7e2;--bg3:#e2dfd8;--paper:#fff;--ink:#111;--line:#111;--sub:#3b3b3b;--muted:#8a8a8a;--shade:rgba(0,0,0,.18);--red:#c6342f}
+  body.dark{--bg1:#262b34;--bg2:#191c22;--bg3:#0e1014;--paper:#20242c;--ink:#f0ece1;--line:#d9d4c6;--sub:#cbc8bf;--muted:#8b8f98;--shade:rgba(0,0,0,.5);--red:#ff7a72}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background-color:var(--bg2);
+    background-image:radial-gradient(circle at 50% 0%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:460px;margin:0 auto;padding:8px 10px 10px;gap:8px}
+  #hud{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:9px 11px;background:var(--paper);border:2px solid var(--line);border-radius:10px;
+    box-shadow:0 3px 0 var(--shade);font-size:11px;font-weight:800;letter-spacing:.04em}
+  #stageName{font-size:11.5px;font-weight:900}
+  #hud .mid{color:var(--sub)}
+  #hud .er{color:var(--red)}
+  #sceneWrap{flex:1 1 auto;position:relative;overflow:hidden;background:var(--paper);
+    border:2px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--shade)}
+  #cv{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;
+    aspect-ratio:360/760;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
+  #barWrap{flex:0 0 auto}
+  #segs{display:flex;gap:5px;height:12px}
+  #segs i{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:4px;position:relative;overflow:hidden}
+  #segs i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+  #segs i.cur{box-shadow:0 0 0 2px var(--red)}
+  #barTxt{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--muted);
+    margin-top:6px;letter-spacing:.03em}
+  #shakeRed{position:absolute;inset:0;pointer-events:none;opacity:0;
+    box-shadow:inset 0 0 40px 10px rgba(198,52,47,.55);transition:opacity .12s}
+  #card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(18,16,12,.42);z-index:120;padding:14px}
+  #card.on{display:flex}
+  .box{width:100%;max-width:330px;background:var(--paper);color:var(--ink);
+    border:3px solid var(--line);border-radius:14px;box-shadow:0 6px 0 var(--shade);padding:16px 15px 15px}
+  .box .k{font-size:10px;letter-spacing:.24em;color:var(--muted);font-weight:800}
+  .box h2{margin:6px 0 4px;font-size:23px;font-weight:900;letter-spacing:.08em}
+  .box .sub{margin:0 0 10px;font-size:12px;color:var(--sub);line-height:1.65}
+  .box .row{display:flex;gap:9px;font-size:12px;line-height:1.6;margin:7px 0}
+  .box .row em{flex:0 0 30px;font-style:normal;font-weight:900;text-align:center;
+    border:1.5px solid var(--line);border-radius:6px;height:20px;line-height:17px;font-size:11px}
+  .box .row .ok em{background:var(--paper)}
+  .box .row .no em{background:var(--ink);color:var(--paper)}
+  .box .row .ok span{color:var(--sub)}
+  .box .row .no span{color:var(--red)}
+  .demo{height:64px;display:flex;align-items:center;justify-content:center;margin:6px 0 12px;
+    background:var(--bg2);border:2px dashed var(--muted);border-radius:10px}
+  .demo .hold{width:20px;height:20px;border:3px solid var(--ink);border-radius:3px;animation:pulse 1.1s infinite}
+  .demo .tap{width:14px;height:14px;background:var(--ink);animation:blink .55s infinite}
+  .demo .alt{display:flex;gap:12px}
+  .demo .alt b{width:14px;height:14px;background:var(--ink);animation:blink .8s infinite}
+  .demo .alt b:nth-child(2){animation-delay:.4s;opacity:.4}
+  .demo .rock{position:relative;width:120px;height:40px}
+  .demo .rock b{position:absolute;left:57px;top:7px;width:6px;height:26px;background:var(--ink)}
+  .demo .rock i{position:absolute;top:13px;left:52px;width:16px;height:14px;border:2px solid var(--ink);background:var(--paper);border-radius:3px;animation:rockx 1.1s ease-in-out infinite}
+  @keyframes rockx{0%,100%{transform:translateX(-28px)}50%{transform:translateX(28px)}}
+  .demo .drag{width:12px;height:12px;background:var(--ink);animation:up 1.2s infinite}
+  .demo .rub{width:26px;height:26px;border:3px dashed var(--ink);border-radius:50%;animation:spin 1.4s linear infinite}
+  .demo .two{display:flex;gap:18px}
+  .demo .two b{width:12px;height:12px;background:var(--ink);animation:blink .9s infinite}
+  .demo .two b:nth-child(2){animation-delay:.45s}
+  .demo .gauge{width:14px;height:42px;border:2px solid var(--line);position:relative;background:var(--bg2);
+    border-radius:3px;overflow:hidden}
+  .demo .gauge i{position:absolute;bottom:0;left:0;right:0;background:var(--ink);animation:fill 1.3s infinite}
+  .demo .swing{width:130px;height:12px;border:2px solid var(--line);position:relative;background:var(--bg2);
+    border-radius:3px;overflow:hidden}
+  .demo .swing i{position:absolute;top:-2px;width:4px;height:16px;background:var(--red);animation:swing 1s infinite}
+  .box button{width:100%;margin-top:6px;padding:12px 0;font-family:inherit;font-size:13px;font-weight:900;
+    letter-spacing:.16em;color:var(--paper);background:var(--ink);border:2px solid var(--line);
+    border-radius:10px;box-shadow:0 3px 0 var(--shade);cursor:pointer}
+  .box button:active{transform:translateY(3px);box-shadow:none}
+  .box .note{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.55}
+  #end{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(18,16,12,.42);z-index:130;padding:14px}
+  #end.on{display:flex}
+  #end .box{text-align:center}
+  #end h2{font-size:25px;letter-spacing:.14em}
+  #end .big{font-size:42px;font-weight:900;margin:6px 0 0;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  #end .lab{font-size:10px;color:var(--muted);letter-spacing:.24em;font-weight:800}
+  #end .stats{display:flex;justify-content:center;gap:20px;margin:14px 0 14px;font-size:11px;color:var(--sub);font-weight:800}
+  #end .stats b{display:block;font-size:16px;color:var(--ink);margin-top:2px}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.35);opacity:1}}
+  @keyframes blink{0%,100%{opacity:.12}50%{opacity:1}}
+  @keyframes up{0%{transform:translateY(12px);opacity:.2}55%{opacity:1}100%{transform:translateY(-12px);opacity:.2}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fill{0%{height:6%}60%{height:70%}100%{height:6%}}
+  #backBtn{position:absolute;top:10px;left:10px;z-index:110;height:34px;padding:0 10px;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:11px;font-weight:900;
+    letter-spacing:.06em;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:9px;
+    box-shadow:0 3px 0 var(--shade);cursor:pointer}
+  #backBtn:active{transform:translateY(3px);box-shadow:none}
+  #pauseBtn{position:absolute;top:10px;right:10px;z-index:110;width:38px;height:34px;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:15px;font-weight:900;
+    color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:9px;
+    box-shadow:0 3px 0 var(--shade);cursor:pointer;letter-spacing:.08em}
+  #pauseBtn:active{transform:translateY(3px);box-shadow:none}
+  #pause, #tut{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(18,16,12,.5);z-index:150;padding:14px}
+  #pause.on, #tut.on{display:flex}
+  #pause .box, #tut .box{max-height:86%;overflow:auto}
+  .plist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 12px}
+  .plist button{font-family:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;padding:10px 4px;
+    color:var(--ink);background:var(--bg2);border:2px solid var(--line);border-radius:9px;
+    box-shadow:0 2px 0 var(--shade);cursor:pointer}
+  .plist button:active{transform:translateY(2px);box-shadow:none}
+  .plist button b{display:block;font-size:10px;color:var(--muted);font-weight:800;margin-bottom:3px}
+  .prow{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--sub);
+    padding:7px 0;border-bottom:1.5px dashed var(--shade)}
+  .prow b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+  .cheatTag{display:inline-block;margin-left:6px;padding:1px 6px;border:1.5px solid var(--red);border-radius:5px;
+    font-size:10px;color:var(--red);font-weight:900;letter-spacing:.06em;vertical-align:1px}
+  .box .stick{position:sticky;bottom:-15px;margin-top:10px;box-shadow:0 -6px 10px var(--shade),0 3px 0 var(--shade)}
+  .tutItem{border-bottom:1.5px dashed var(--shade);padding:9px 0}
+  .tutItem h3{margin:0 0 4px;font-size:14px;font-weight:900;letter-spacing:.06em}
+  .tutItem p{margin:0;font-size:11.5px;line-height:1.6;color:var(--sub)}
+  @keyframes swing{0%{left:0}50%{left:116px}100%{left:0}}
+  .pauseBox .two, #pauseBox .two{display:flex;gap:8px}
+  .two>button{flex:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <span id="stageName">第 1 段 · 稳拔</span>
+    <span class="mid" id="hudProg">0 / 80</span>
+    <span id="hudTime">0.0s</span>
+    <span class="er" id="hudRb">回退 0</span>
+  </div>
+  <div id="sceneWrap">
+    <canvas id="cv"></canvas>
+    <button id="backBtn" aria-label="返回主页">← 主页</button>
+    <button id="pauseBtn" aria-label="暂停">❚❚</button>
+    <div id="shakeRed"></div>
+    <div id="card"><div class="box" id="cardBox"></div></div>
+    <div id="end"><div class="box" id="endBox"></div></div>
+    <div id="pause"><div class="box" id="pauseBox"></div></div>
+    <div id="tut"><div class="box" id="tutBox"></div></div>
+  </div>
+  <div id="barWrap">
+    <div id="segs"></div>
+    <div id="barTxt"><span id="lenTxt">剑长 ×1.00</span><span id="pctTxt">0%</span></div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var W=360,H=760;
+  var dpr=Math.min(2.5,window.devicePixelRatio||1);
+  function fitCanvas(){
+    dpr=Math.min(2.5,window.devicePixelRatio||1);
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.imageSmoothingEnabled=false;
+  }
+  fitCanvas();
+  window.addEventListener('resize',function(){ fitCanvas(); });
+
+  var STONE_Y=520, LIFT_MAX=430, BLADE_LEN=400;
+  /* 剑长随「已有存档人数」增长 */
+  var MULT=1;
+  try{ MULT=parseFloat(localStorage.getItem('mt-sword-mult')||'1')||1; }catch(e){}
+  if(!(MULT>=1&&MULT<20)) MULT=1;
+  var TOTAL=Math.round(80*MULT), STAGE_N=8, SEG=TOTAL/STAGE_N;
+
+  var S={
+    prog:0, stage:0, rb:0, sec:0, runs:0,
+    active:false, started:false, running:false,
+    lift:0, shake:0, flash:0,
+    msg:null, msgT:0, dust:[], sparks:[],
+    lastTs:0, stageT:0, ptr:null, ptr2:null,
+    hold:null, tapLast:0, tapCount:0, idleBad:0,
+    alt:{down:0,up:0}, fDown:{}, lastFinger:null, dragStart:null, dragAcc:0,
+    rubAcc:0, rubLastAng:null, rubStill:0,
+    gauge:0, gaugeT:0, swing:0,
+    endT:0, win:false
+  };
+  window.__SHIJIAN=S;
+  window.__SHJ={
+    jump:function(st){ S.prog=st*SEG; S.lift=S.prog/TOTAL*LIFT_MAX; S.stage=st; pauseAndCard(st); },
+    add:function(n){ good(n); }
+  };
+
+  var STAGES=[
+    {n:'稳拔',c:'第 1 段',key:'hold',
+     sub:'按住剑身不放，让石头里的剑慢慢往上走。',
+     ok:'按住约 1 秒，剑就往上蹿一截。',
+     no:'一直死按，石缝会越咬越紧、进度倒退；松手太早剑又滑回去。'},
+    {n:'快拔',c:'第 2 段',key:'tap',
+     sub:'石头松了一点，改用连续点，节奏要匀。',
+     ok:'每 0.3–0.6 秒点一下，每下都会涨。',
+     no:'点太密石头会崩住，停太久石头又会咬紧，两种都退进度。'},
+    {n:'摇拔',c:'第 3 段',key:'rock',
+     sub:'石缝咬得紧，按住剑身左右来回摇，把石头晃松。',
+     ok:'按住后左右来回摇，晃够几个来回就往上走。',
+     no:'只按不摇、晃的幅度太小、或者扎根不动，石头会重新咬住。'},
+    {n:'滑拔',c:'第 4 段',key:'drag',
+     sub:'手贴住剑往上拖，把剑从缝里拽出来。',
+     ok:'从剑身往上拖，拖够一截就涨一次。',
+     no:'拖歪、拖出画面、往回拖，都会掉进度。'},
+    {n:'磨拔',c:'第 5 段',key:'rub',
+     sub:'石缝太干，贴着剑柄快速揉圈，把石头磨开。',
+     ok:'贴着剑柄快速画圈，转过大半圈就涨一次。',
+     no:'手离开了剑柄，或者停手太久，都会掉进度。'},
+    {n:'倒手',c:'第 6 段',key:'two',
+     sub:'一根手指的劲不够了，换另一根接着上。',
+     ok:'两根手指交替点，换手才算数。',
+     no:'同一根手指连点、两指同时按住，都算错。'},
+    {n:'对位',c:'第 7 段',key:'gauge',
+     sub:'剑快出头了，力气要收着用：松手时力道要落在区间里。',
+     ok:'按住后力度条会往上走，进到亮区再松手。',
+     no:'按得太短、松早或松晚，力道越界，剑会被别回去。'},
+    {n:'定音',c:'第 8 段',key:'timing',
+     sub:'最后一口气。指针来回摆，进红区那一下点。',
+     ok:'指针进红区时点一下，剑就出来了。',
+     no:'点早、点晚、连点两下，都会掉一大截。'}
+  ];
+
+  /* ---------- 数学小工具 ---------- */
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function ri(a,b){return Math.round(rnd(a,b))}
+  function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+
+  /* ---------- 反馈 ---------- */
+  function say(text,kind){
+    S.msg={t:text,k:kind||'ok'}; S.msgT=0;
+  }
+  function good(n){
+    var g=Math.max(1,Math.round(n));
+    S.prog=Math.min(TOTAL,S.prog+g); S.lift=S.prog/TOTAL*LIFT_MAX;
+    say('+'+g,'ok');
+    for(var i=0;i<10;i++)S.sparks.push({x:180+rnd(-26,26),y:stoneGuardY()-rnd(0,60),
+      vx:rnd(-.35,.35),vy:rnd(-1.6,-.5),life:rnd(.35,.8),t:0});
+    checkStage();
+  }
+  function bad(n){
+    var p=Math.max(1,Math.round(n));
+    S.prog-=p; S.lift=S.prog/TOTAL*LIFT_MAX;
+    if(S.prog<=0){ fullReset(); return; }
+    say('-'+p,'no');
+    S.shake=1; S.flash=1;
+    for(var i=0;i<12;i++)S.dust.push({x:180+rnd(-16,16),y:STONE_Y+4,
+      vx:rnd(-.5,.5),vy:rnd(.4,1.2),life:rnd(.5,1),t:0});
+  }
+  function fullReset(){
+    S.rb++; S.prog=0; S.lift=0; S.stage=0; S.shake=1; S.flash=1;
+    say('剑落回石头里了','no');
+    for(var i=0;i<24;i++)S.dust.push({x:180+rnd(-40,40),y:STONE_Y+2,
+      vx:rnd(-1.2,1.2),vy:rnd(.3,1.6),life:rnd(.6,1.2),t:0});
+    pauseAndCard(0,'剑滑回去了，从头再来。计时不停。');
+  }
+  function stoneGuardY(){return STONE_Y-S.lift}
+  function checkStage(){
+    if(S.prog>=TOTAL){ win(); return; }
+    var st=Math.min(STAGE_N-1,Math.floor(S.prog/SEG));
+    if(st>S.stage){ S.stage=st; S.active=false; pauseAndCard(st); }
+  }
+  function win(){
+    S.win=true; S.active=false; S.running=false; S.endT=0;
+    bumpSwordMult();
+    showEnd();
+  }
+
+  /* ---------- 提示卡 ---------- */
+  var card=document.getElementById('card'),cardBox=document.getElementById('cardBox');
+  function demoHTML(key){
+    if(key==='hold')return '<div class="hold"></div>';
+    if(key==='tap')return '<div class="tap"></div>';
+    if(key==='alt')return '<div class="alt"><b></b><b></b></div>';
+    if(key==='rock')return '<div class="rock"><b></b><i></i></div>';
+    if(key==='drag')return '<div class="drag"></div>';
+    if(key==='rub')return '<div class="rub"></div>';
+    if(key==='two')return '<div class="two"><b></b><b></b></div>';
+    if(key==='gauge')return '<div class="gauge"><i></i></div>';
+    if(key==='timing')return '<div class="swing"><i></i></div>';
+    return '';
+  }
+  function pauseAndCard(st,note){
+    S.active=false; S.running=false;
+    var d=STAGES[st];
+    document.getElementById('stageName').textContent='第 '+(st+1)+' 段 · '+d.n;
+    cardBox.innerHTML=
+      '<div class="k">STAGE '+(st+1)+' / 8</div>'+
+      '<h2>'+d.n+'</h2>'+
+      '<p class="sub">'+d.sub+'</p>'+
+      '<div class="demo">'+demoHTML(d.key)+'</div>'+
+      '<div class="row"><em class="ok">对</em><span>'+d.ok+'</span></div>'+
+      '<div class="row"><em class="no">错</em><span>'+d.no+'</span></div>'+
+      (note?'<div class="note">'+note+'</div>':'')+
+      '<button id="cardGo">开始这一段</button>';
+    card.classList.add('on');
+    document.getElementById('cardGo').onclick=function(){
+      card.classList.remove('on');
+      if(!S.started){S.started=true;S.runs=1;S.runMult=MULT;MTbegin();}
+      S.active=true;S.running=true;
+      resetStageInput();
+    };
+  }
+  function resetStageInput(){
+    S.ptr=null;S.ptr2=null;S.hold=null;S.tapLast=0;S.tapCount=0;
+    S.alt={down:0,up:0};S.dragStart=null;S.dragAcc=0;S.rubAcc=0;S.rubLastAng=null;S.rubStill=0;
+    S.gauge=0;S.gaugeT=0;S.fDown={};S.lastFinger=null;
+  }
+
+  /* ---------- 结束面板 ---------- */
+  var endEl=document.getElementById('end'),endBox=document.getElementById('endBox');
+  function cents(){ return Math.round(S.sec*10)/10; }
+  function score(){ return Math.max(0,Math.round(100000-cents()-S.rb*30)); }
+  function showEnd(){
+    endBox.innerHTML=
+      '<div class="k">拔 出 来 了</div><h2>石中剑</h2>'+
+      '<div class="big">'+score()+'</div><div class="lab">分数</div>'+
+      '<div class="stats"><span>用时<b>'+cents().toFixed(1)+'s</b></span>'+
+      '<span>回退<b>'+S.rb+'</b></span><span>剑长<b>×'+(S.runMult||MULT).toFixed(2)+'</b></span></div>'+
+      '<button id="againBtn">再拔一次</button>'+
+      '<div class="note">成绩点「保留成绩」才进排行榜</div>';
+    endEl.classList.add('on');
+    document.getElementById('againBtn').onclick=function(){ endEl.classList.remove('on'); restart(); };
+    MTpending(score(),S.rb);
+  }
+  function restart(){
+    TOTAL=Math.round(80*MULT); SEG=TOTAL/STAGE_N;
+    S.prog=0;S.lift=0;S.rb=0;S.sec=0;S.stage=0;S.win=false;
+    S.active=false;S.running=false;S.started=false;S.runs++;
+    lastProg=-1;lastStage=-1;
+    pauseAndCard(0);
+  }
+
+  /* ---------- 云与公共模块 ---------- */
+  window.MT_SAVE={
+    get:function(){
+      return {seed:String(S.prog)+'-'+S.stage, label:pctNow()+'%',
+        payload:{prog:S.prog,stage:S.stage,rb:S.rb,sec:S.sec,mult:MULT}};
+    },
+    set:function(rec){
+      var d=(rec&&rec.payload)||{};
+      TOTAL=Math.round(80*MULT); SEG=TOTAL/STAGE_N;
+      S.prog=Math.min(TOTAL-1,Math.max(0,+d.prog||0));
+      S.stage=Math.min(STAGE_N-1,Math.max(0,+d.stage||0));
+      S.rb=+d.rb||0; S.sec=+d.sec||0;
+      S.lift=S.prog/TOTAL*LIFT_MAX; S.win=false;
+      S.active=false; S.running=false; S.started=true; S.runMult=MULT;
+      pauseEl.classList.remove('on'); tutEl.classList.remove('on');
+      lastProg=-1; lastStage=-1;
+      MTbegin(); pauseAndCard(S.stage,'已读取存档：第 '+(S.stage+1)+' 段');
+      say('存档已读取','ok');
+    }
+  };
+  function MTbegin(){ try{ if(window.MT&&MT.begin)MT.begin(); }catch(e){} }
+  function MTpending(sc,rb){ try{ if(window.MT&&MT.pending)MT.pending(sc,rb); }catch(e){} }
+  function applyGlobalLen(len){
+    if(typeof len!=='number'||!(len>0)||len>1e8)return;
+    var m=len/80; if(m<1)m=1;
+    MULT=m; try{ localStorage.setItem('mt-sword-mult',String(m)); }catch(e){}
+    TOTAL=Math.round(80*MULT); SEG=TOTAL/STAGE_N;
+  }
+  function bumpSwordMult(){
+    var m=MULT*1.1;
+    MULT=m; try{ localStorage.setItem('mt-sword-mult',String(m)); }catch(e){}
+    if(window.MT&&MT.rpcAnon){ MT.rpcAnon('sword_win').then(function(v){ applyGlobalLen(v); }); }
+  }
+  if(window.MT&&MT.rpcAnon){ MT.rpcAnon('sword_len').then(function(v){ applyGlobalLen(v); }); }
+
+  /* ---------- 暂停 / 教程 / 作弊 ---------- */
+  var pauseEl=document.getElementById('pause'),pauseBox=document.getElementById('pauseBox');
+  var tutEl=document.getElementById('tut'),tutBox=document.getElementById('tutBox');
+  var CHEAT=false;
+  try{ CHEAT=(window.MT&&MT.cheat)?MT.cheat():localStorage.getItem('mt-sword-cheat')==='1'; }catch(e){}
+  window.MT_CHEAT_TOGGLE=function(v){ CHEAT=!!v; try{ localStorage.setItem('mt-sword-cheat',CHEAT?'1':'0'); }catch(e){} if(typeof buildPause==='function')buildPause(); };
+  function cheatTag(){ return CHEAT?'<span class="cheatTag">作弊开</span>':''; }
+  function pubLen(){ return Math.round(80*multNow()*10)/10; }
+  function fmtLen(v){ return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,''); }
+  function multNow(){ return (typeof S.runMult==='number'&&S.started)?S.runMult:MULT; }
+  function pctNow(){ return Math.min(100,Math.round(S.prog/TOTAL*100)); }
+
+  function buildPause(){
+    var rows=
+      '<div class="prow"><span>公共剑长</span><b>'+fmtLen(pubLen())+' 点</b></div>'+
+      '<div class="prow"><span>本局总点数</span><b>'+TOTAL+' 点</b></div>'+
+      '<div class="prow"><span>当前进度</span><b>'+pctNow()+'%</b></div>'+
+      '<div class="prow"><span>用时</span><b>'+cents().toFixed(1)+'s</b></div>'+
+      '<div class="prow"><span>回退次数</span><b>'+S.rb+' 次</b></div>';
+    var stages='';
+    if(CHEAT){
+      stages='<div class="k" style="margin-top:12px">选择阶段</div><div class="plist">';
+      for(var i=0;i<STAGE_N;i++){
+        stages+='<button data-st="'+i+'"><b>第 '+(i+1)+' 段</b>'+STAGES[i].n+'</button>';
+      }
+      stages+='</div>';
+    }
+    pauseBox.innerHTML=
+      '<div class="k">PAUSED</div><h2>暂停</h2>'+
+      '<p class="sub">公共剑长：全部玩家共用同一把剑的长度，初始 80，每有人拔出一把就 +10%。</p>'+
+      rows+
+      '<button id="pResume">继续拔剑</button>'+
+      '<button id="pTut" style="margin-top:8px;background:var(--paper);color:var(--ink)">教程</button>'+
+      '<button id="pSave" class="ghost2" style="margin-top:8px;background:var(--paper);color:var(--ink)">存档</button>'+
+      '<div class="two"><button id="pLoad" class="ghost2" style="background:var(--paper);color:var(--ink)">读档</button>'+
+      '<button id="pHome" class="ghost2" style="background:var(--paper);color:var(--ink)">返回主页</button></div>'+
+      stages;
+    document.getElementById('pResume').onclick=closePauseResume;
+    document.getElementById('pSave').onclick=function(){ openSaveUI('save'); };
+    document.getElementById('pLoad').onclick=function(){ openSaveUI('load'); };
+    document.getElementById('pHome').onclick=function(){ location.href='index.html'; };
+    var tutBtn=document.getElementById('pTut');
+    var holdTimer=0,fired=false;
+    function cancelHold(){ clearTimeout(holdTimer); holdTimer=0; }
+    tutBtn.addEventListener('pointerdown',function(ev){
+      ev.preventDefault(); fired=false;
+      holdTimer=setTimeout(function(){
+        fired=true; CHEAT=!CHEAT;
+        try{ localStorage.setItem('mt-sword-cheat',CHEAT?'1':'0'); }catch(e){}
+        buildPause();
+      },800);
+    });
+    tutBtn.addEventListener('pointerup',function(ev){
+      ev.preventDefault(); cancelHold();
+      if(!fired) showTutorial();
+    });
+    tutBtn.addEventListener('pointercancel',cancelHold);
+    tutBtn.addEventListener('pointerleave',cancelHold);
+    var btns=pauseBox.querySelectorAll('.plist button');
+    for(var j=0;j<btns.length;j++){
+      btns[j].onclick=function(){ jumpStage(parseInt(this.getAttribute('data-st'),10)); };
+    }
+  }
+  function openSaveUI(kind){
+    if(!(window.MT&&MT.saveUI))return;
+    pauseEl.classList.remove('on');
+    MT.saveUI(kind);
+    var bar=document.getElementById('mtSaveBar');
+    if(!bar)return;
+    bar.style.zIndex='960'; bar.style.pointerEvents='auto';
+    try{ document.body.appendChild(bar); }catch(e){}
+    var ob=new MutationObserver(function(){
+      if(bar.classList.contains('on'))return;
+      ob.disconnect();
+      if(kind==='save'&&!S.win&&!card.classList.contains('on')&&!endEl.classList.contains('on')){
+        buildPause(); pauseEl.classList.add('on');
+      }
+    });
+    ob.observe(bar,{attributes:true,attributeFilter:['class']});
+  }
+  function openPause(){
+    if(window.MT&&MT.pause){ MT.pause(); return; }
+    if(tutEl.classList.contains('on'))return;
+    S.active=false; S.running=false;
+    buildPause(); pauseEl.classList.add('on');
+  }
+  function closePauseResume(){
+    pauseEl.classList.remove('on');
+    if(card.classList.contains('on'))return;
+    if(S.win||endEl.classList.contains('on'))return;
+    S.active=true; S.running=true; lastTsFix();
+  }
+  function lastTsFix(){ S.lastTs=0; }
+  function jumpStage(st){
+    if(!CHEAT)return;
+    pauseEl.classList.remove('on'); tutEl.classList.remove('on'); card.classList.remove('on');
+    if(!S.started){ S.started=true; S.runs=1; S.runMult=MULT; MTbegin(); }
+    S.prog=Math.min(TOTAL-1,Math.round(st*SEG)); S.lift=S.prog/TOTAL*LIFT_MAX;
+    S.stage=st; S.active=true; S.running=true; lastTsFix(); resetStageInput();
+    document.getElementById('stageName').textContent='第 '+(st+1)+' 段 · '+STAGES[st].n;
+    lastProg=-1; lastStage=-1;
+    say('已跳到第 '+(st+1)+' 段','ok');
+  }
+  function showTutorial(){
+    var list='';
+    for(var i=0;i<STAGE_N;i++){
+      var d=STAGES[i];
+      list+='<div class="tutItem"><h3>第 '+(i+1)+' 段 · '+d.n+'</h3><p>'+d.sub+'<br>对：'+d.ok+
+        '<br>错：'+d.no+'</p></div>';
+    }
+    tutBox.innerHTML='<div class="k">HOW TO PLAY</div><h2>教程</h2>'+
+      '<p class="sub">八段八种手法，每段进入前都会先讲规则。</p>'+list+
+      '<button id="tutBack" class="stick">返回暂停</button>';
+    tutEl.classList.add('on');
+    document.getElementById('tutBack').onclick=function(){ tutEl.classList.remove('on'); buildPause(); };
+  }
+  document.getElementById('pauseBtn').onclick=openPause;
+  document.getElementById('backBtn').onclick=function(){ location.href='index.html'; };
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden&&S.running&&!S.win)openPause();
+  });
+
+  /* ---------- 绘制 ---------- */
+  var stars=[];
+  for(var i=0;i<64;i++)stars.push({x:Math.random()*W,y:Math.random()*470,
+    r:Math.random()<.25?2:1,t:Math.random()*6});
+  var LIGHT={sky1:'#f7f3e8',sky2:'#efe9db',sky3:'#e3ddcd',star:'rgba(17,17,17,.30)',
+    hill:'#d8d1c0',rock:'#cfc8b9',rock2:'#bab2a1',ink:'#141414',blade:'#a9b0b6',
+    bladeHi:'#b9bec2',bladeLo:'#787e84',wood:'#7a5330',wood2:'#4a3220',gold:'#c9a227',
+    paper:'#fffdf7',muted:'#8a8a8a',good:'#1f6b3a',bad:'#c6342f',glow:'rgba(255,255,255,.9)'};
+  var DARKC={sky1:'#1d232b',sky2:'#161a20',sky3:'#0e1114',star:'rgba(240,236,225,.55)',
+    hill:'#1a1f26',rock:'#2c313a',rock2:'#232830',ink:'#e8e3d7',blade:'#9aa0a6',
+    bladeHi:'#d6dbdf',bladeLo:'#6d7378',wood:'#8a6238',wood2:'#54391f',gold:'#d8b13a',
+    paper:'#20242c',muted:'#8b8f98',good:'#8fe0b0',bad:'#ff8a84',glow:'rgba(255,255,255,.85)'};
+  function P(){ return document.body.classList.contains('dark')?DARKC:LIGHT; }
+  function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+
+  function drawSky(){
+    var p=P();
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,p.sky1); g.addColorStop(.55,p.sky2); g.addColorStop(1,p.sky3);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i]; ctx.globalAlpha=.22+.5*Math.abs(Math.sin((t/1000+s.t)));
+      px(s.x,s.y,s.r,s.r,p.star);
+    }
+    ctx.globalAlpha=1;
+    /* 远山：纸面上的剪影 */
+    ctx.fillStyle=p.hill;
+    ctx.beginPath();ctx.moveTo(0,430);ctx.lineTo(60,384);ctx.lineTo(120,420);ctx.lineTo(200,372);
+    ctx.lineTo(280,418);ctx.lineTo(360,390);ctx.lineTo(360,520);ctx.lineTo(0,520);ctx.fill();
+    ctx.strokeStyle=p.ink; ctx.lineWidth=1; ctx.globalAlpha=.35;
+    ctx.beginPath();ctx.moveTo(0,430);ctx.lineTo(60,384);ctx.lineTo(120,420);ctx.lineTo(200,372);
+    ctx.lineTo(280,418);ctx.lineTo(360,390);ctx.stroke(); ctx.globalAlpha=1;
+  }
+  function drawStone(){
+    var p=P();
+    var g=ctx.createLinearGradient(0,STONE_Y,0,H);
+    g.addColorStop(0,p.rock); g.addColorStop(.55,p.rock2); g.addColorStop(1,p.rock2);
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(20,H); ctx.lineTo(52,STONE_Y+22); ctx.lineTo(108,STONE_Y-2);
+    ctx.lineTo(150,STONE_Y+6); ctx.lineTo(180,STONE_Y-6); ctx.lineTo(212,STONE_Y+8);
+    ctx.lineTo(252,STONE_Y-2); ctx.lineTo(308,STONE_Y+18); ctx.lineTo(340,H);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=p.ink; ctx.lineWidth=1.5; ctx.stroke();
+    /* 石面刻痕 */
+    ctx.strokeStyle=p.ink; ctx.globalAlpha=.35; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(96,STONE_Y+30);ctx.lineTo(120,STONE_Y+30);ctx.lineTo(126,STONE_Y+36);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(226,STONE_Y+52);ctx.lineTo(268,STONE_Y+52);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(70,STONE_Y+96);ctx.lineTo(110,STONE_Y+92);ctx.stroke();
+    ctx.globalAlpha=1;
+    /* 插剑处的裂缝 */
+    ctx.strokeStyle=p.ink; ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(166,STONE_Y+2);ctx.lineTo(150,STONE_Y+26);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(194,STONE_Y+2);ctx.lineTo(212,STONE_Y+24);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(180,STONE_Y+2);ctx.lineTo(180,STONE_Y+14);ctx.stroke();
+  }
+  function drawSword(){
+    var p=P(), gx=180, gy=stoneGuardY();
+    /* 剑柄：棕色方块 + 深色缠带 */
+    px(gx-17,gy-82,34,80,p.ink);
+    px(gx-13,gy-78,26,72,p.wood);
+    px(gx-13,gy-78,5,72,'rgba(255,255,255,.18)');
+    for(var i=0;i<4;i++) px(gx-13,gy-70+i*16,26,4,p.wood2);
+    /* 柄头 */
+    px(gx-12,gy-96,24,17,p.ink);
+    px(gx-8,gy-92,16,9,p.gold);
+    px(gx-8,gy-92,16,3,'rgba(255,255,255,.35)');
+    /* 护手：宽横条 */
+    px(gx-46,gy-14,92,24,p.ink);
+    px(gx-41,gy-10,82,16,p.bladeLo);
+    px(gx-41,gy-10,82,4,p.bladeHi);
+    px(gx-41,gy+2,82,4,'rgba(0,0,0,.28)');
+    px(gx-9,gy-12,18,20,p.gold);
+    px(gx-9,gy-12,18,4,'rgba(255,255,255,.30)');
+
+    /* 剑身：深色描边 + 棋盘灰块，只画露出石面的部分 */
+    var y0=gy+10, len=BLADE_LEN;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,0,W,STONE_Y+8); ctx.clip();
+    px(gx-17,y0,34,len,p.ink);
+    var cell=10;
+    for(var yy=y0;yy<y0+len;yy+=cell){
+      var hh=Math.min(cell,y0+len-yy);
+      for(var c=0;c<3;c++){
+        var cx=gx-12+c*8;
+        var tone=(((Math.floor((yy-y0)/cell)+c)%2)?p.bladeHi:p.bladeLo);
+        px(cx,yy,8,hh,tone);
+      }
+    }
+    px(gx-2,y0,4,len,'rgba(255,255,255,.28)');
+    ctx.restore();
+
+    /* 剑尖：阶梯收窄 */
+    for(var k=0;k<5;k++){
+      var tw=28-k*5, ty=y0+len+k*7;
+      px(gx-tw/2-2,ty,tw+4,7,p.ink);
+      px(gx-tw/2,ty,tw,7,(k<2)?p.blade:p.bladeHi);
+    }
+    ctx.restore();
+
+    /* 露出部分的磨痕 */
+    var marks=Math.floor(S.prog/SEG*4);
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    for(var m=0;m<marks&&m<40;m++){
+      var my=y0+8+m*10; if(my>STONE_Y+4)break;
+      ctx.fillRect(gx-8,my,5,2);
+    }
+  }
+  function drawGauge(){
+    var p=P();
+    var x=W-52,y=STONE_Y-170,h=120;
+    ctx.fillStyle=p.paper; ctx.globalAlpha=.92; ctx.fillRect(x-9,y-14,40,h+28); ctx.globalAlpha=1;
+    ctx.strokeStyle=p.ink; ctx.lineWidth=2; ctx.strokeRect(x-9,y-14,40,h+28);
+    px(x,y,18,h,p.sky3);
+    var v=S.gauge/100;
+    px(x+2,y+h-2-(h-4)*v,14,(h-4)*v, (v>.42&&v<.58)?p.good:p.bladeLo);
+    var zy=y+h-2-(h-4)*.58, zh=(h-4)*.16;
+    ctx.strokeStyle=p.gold; ctx.lineWidth=2; ctx.strokeRect(x-3,zy-1,24,zh+2);
+    ctx.fillStyle=p.ink; ctx.font='bold 9px -apple-system,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('力度',x+9,y-18);
+  }
+  function drawTiming(){
+    var p=P();
+    var x=52,y=STONE_Y-66,w=256,h=14;
+    ctx.fillStyle=p.paper; ctx.globalAlpha=.94; ctx.fillRect(x-10,y-18,w+20,h+34); ctx.globalAlpha=1;
+    ctx.strokeStyle=p.ink; ctx.lineWidth=2; ctx.strokeRect(x-10,y-18,w+20,h+34);
+    px(x,y,w,h,p.sky3);
+    ctx.fillStyle='rgba(198,52,47,.22)'; ctx.fillRect(x+w*.36,y,w*.28,h);
+    ctx.strokeStyle=p.bad; ctx.lineWidth=2; ctx.strokeRect(x+w*.36,y-1,w*.28,h+2);
+    var px2=x+w*(S.swing/100);
+    ctx.fillStyle=p.bad; ctx.fillRect(px2-1,y-14,3,h+28);
+    ctx.fillStyle=p.ink; ctx.fillRect(px2-1,y-14,1,h+28);
+    ctx.fillStyle=p.ink; ctx.font='bold 9px -apple-system,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('指针进红区那一下点',x+w/2,y-22);
+  }
+  function drawFx(){
+    var p=P();
+    ctx.fillStyle=p.good;
+    for(var i=0;i<S.sparks.length;i++){
+      var sp=S.sparks[i]; ctx.globalAlpha=1-sp.t/sp.life;
+      ctx.fillRect(sp.x,sp.y,2,2);
+    }
+    ctx.fillStyle=p.bladeLo;
+    for(var j=0;j<S.dust.length;j++){
+      var q=S.dust[j]; ctx.globalAlpha=1-q.t/q.life;
+      ctx.fillRect(q.x,q.y,3,3);
+    }
+    ctx.globalAlpha=1;
+    if(S.msg){
+      ctx.font='bold 16px -apple-system,sans-serif';
+      ctx.textAlign='center';
+      ctx.fillStyle=S.msg.k==='no'?p.bad:p.ink;
+      ctx.globalAlpha=Math.max(0,1-S.msgT/.9);
+      ctx.fillText(S.msg.t,180,stoneGuardY()-100-S.msgT*38);
+      ctx.globalAlpha=1;
+    }
+  }
+  var t=0;
+  function draw(ts){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    var ox=0,oy=0;
+    if(S.shake>0){ox=rnd(-4,4)*S.shake;oy=rnd(-3,3)*S.shake;}
+    ctx.save();ctx.translate(ox,oy);
+    drawSky();
+    drawSword();
+    drawStone();
+    if(S.stage===6&&S.active)drawGauge();
+    if(S.stage===7&&S.active)drawTiming();
+    drawFx();
+    ctx.restore();
+    if(S.flash>0){
+      document.getElementById('shakeRed').style.opacity=String(S.flash*0.9);
+    }else document.getElementById('shakeRed').style.opacity='0';
+  }
+
+  /* ---------- 主循环 ---------- */
+  function loop(ts){
+    if(!S.lastTs)S.lastTs=ts;
+    var dt=Math.min(60,ts-S.lastTs)/1000; S.lastTs=ts; t=ts;
+    if(S.running){
+      S.sec+=dt;
+      S.stageT+=dt;
+      stageTick(dt,ts);
+    }
+    if(S.msg){S.msgT+=dt; if(S.msgT>1.1)S.msg=null;}
+    S.shake=Math.max(0,S.shake-dt*4);
+    S.flash=Math.max(0,S.flash-dt*3.2);
+    for(var i=S.sparks.length-1;i>=0;i--){var p=S.sparks[i];p.t+=dt;p.x+=p.vx;p.y+=p.vy;p.vy+=dt*3;if(p.t>=p.life)S.sparks.splice(i,1);}
+    for(var j=S.dust.length-1;j>=0;j--){var q=S.dust[j];q.t+=dt;q.x+=q.vx;q.y+=q.vy;if(q.t>=q.life)S.dust.splice(j,1);}
+    /* 舞台动画 */
+    if(S.stage===6&&S.active){
+      if(S.hold&&S.hold.on){ S.gaugeT+=dt; S.gauge=Math.min(100,S.gaugeT*62); }
+      else if(S.gauge>0){ S.gauge=Math.max(0,S.gauge-dt*55); }
+    }
+    if(S.stage===7&&S.active){S.swing=(Math.sin(S.gaugeT*4.4)*.5+.5)*100; S.gaugeT+=dt;}
+    draw();
+    hud();
+    requestAnimationFrame(loop);
+  }
+  var lastProg=-1,lastStage=-1;
+  function hud(){
+    if(lastProg!==S.prog||lastStage!==S.stage){
+      document.getElementById('hudProg').textContent=Math.round(S.prog)+' / '+TOTAL;
+      document.getElementById('pctTxt').textContent=Math.min(100,Math.round(S.prog/TOTAL*100))+'%';
+      var segs=document.getElementById('segs').children;
+      for(var i=0;i<segs.length;i++){
+        var v=clamp(S.prog-i*SEG,0,SEG)/SEG;
+        segs[i].querySelector('b').style.width=(v*100)+'%';
+        segs[i].className=i===S.stage?'cur':'';
+      }
+      lastProg=S.prog;lastStage=S.stage;
+    }
+    document.getElementById('hudTime').textContent=S.sec.toFixed(1)+'s';
+    document.getElementById('hudRb').textContent='回退 '+S.rb;
+    document.getElementById('lenTxt').textContent='公共剑长 '+fmtLen(pubLen())+' 点';
+  }
+  function startGame(){
+    var segs=document.getElementById('segs');
+    segs.innerHTML='';
+    for(var i=0;i<8;i++)segs.appendChild(document.createElement('i')).appendChild(document.createElement('b'));
+    pauseAndCard(0);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 各段逻辑 ---------- */
+  function stageTick(dt,ts){
+    var st=S.stage;
+    if(st===0){
+      if(S.hold&&S.hold.on){
+        S.hold.acc+=dt; S.hold.total+=dt;
+        if(S.hold.total>3.4){ S.hold.on=false; S.ptr=null; bad(ri(3,6)); say('僵持太久，石缝咬死了','no'); }
+        else if(S.hold.acc>0.85){ S.hold.acc=0; good(ri(2,4)); }
+      }
+    }else if(st===1){
+      if(S.tapLast&&ts-S.tapLast>1500&&!S.idleBad){ S.idleBad=1; bad(ri(2,4)); say('停太久，石头又咬住了','no'); }
+    }else if(st===2){
+      if(S.alt.down&&S.ptr&&ts-S.alt.movedAt>1200){
+        S.alt.movedAt=ts;bad(ri(2,4));say('扎根不动，石头又咬回去了','no');
+      }
+    }else if(st===4){
+      if(S.ptr&&S.rubLastAng!=null&&S.stageT-S.rubStill>1.6){ S.rubStill=S.stageT; bad(ri(2,4)); say('停手了，得一直磨','no'); }
+    }
+    /* 第 7/8 段由指针动画驱动，见 loop */
+  }
+
+  function local(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
+  }
+  function onDown(e){
+    if(!S.active)return;
+    var p=local(e), id=e.pointerId;
+    var st=S.stage;
+    if(st===0){
+      S.hold={on:true,acc:0,total:0,at:performance.now()};
+      S.ptr=id;
+    }else if(st===1){
+      var ts=performance.now();
+      if(!S.tapLast){S.tapLast=ts;good(ri(2,4));}
+      else{
+        var d=ts-S.tapLast; S.tapLast=ts;
+        if(d<170){ bad(ri(2,4)); say('点太密，石头崩住了','no'); }
+        else if(d>760){ bad(ri(2,4)); say('间隔太长','no'); }
+        else good(ri(1,3));
+      }
+      S.idleBad=0;
+    }else if(st===2){
+      if(S.alt.down)return;
+      S.alt.down=1; S.alt.downAt=performance.now(); S.alt.movedAt=performance.now();
+      S.alt.lastX=p.x; S.alt.dir=0; S.alt.moves=0; S.alt.hit=0; S.ptr=id;
+    }else if(st===3){
+      S.dragStart=p; S.dragAcc=0; S.ptr=id;
+    }else if(st===4){
+      S.ptr=id; S.rubLastAng=null; S.rubAcc=0; S.rubStill=S.stageT;
+    }else if(st===5){
+      if(e.pointerType==='mouse'){ good(ri(1,3)); return; }
+      if(S.fDown[id])return;
+      S.fDown[id]=true;
+      var cnt=0; for(var k in S.fDown) if(S.fDown[k])cnt++;
+      if(cnt>1){ bad(ri(2,4)); say('两指同时按住，不算换手','no'); return; }
+      if(S.lastFinger===id){ bad(ri(2,4)); say('还是这根，换另一根','no'); }
+      else{ S.lastFinger=id; good(ri(1,3)); }
+    }else if(st===6){
+      if(S.hold&&S.hold.on)return;
+      S.hold={on:true,at:performance.now()};
+      S.gaugeT=0; S.gauge=0;
+    }else if(st===7){
+      if(S.swing>=36&&S.swing<=64){ good(ri(1,3)); S.gaugeT=0; }
+      else{ bad(ri(6,12)); say('点早了/晚了','no'); }
+    }
+  }
+  function onMove(e){
+    if(!S.active)return;
+    var p=local(e), st=S.stage;
+    if(st===2&&S.alt.down&&S.ptr===e.pointerId){
+      var dx=p.x-S.alt.lastX;
+      if(Math.abs(dx)>=8){
+        var nd=dx>0?1:-1;
+        S.alt.lastX=p.x; S.alt.movedAt=performance.now();
+        if(S.alt.dir&&nd!==S.alt.dir){
+          S.alt.moves++;
+          if(S.alt.moves>=6){ S.alt.moves=0; S.alt.hit++; good(ri(2,4)); }
+        }
+        S.alt.dir=nd;
+      }
+    }else if(st===3&&S.dragStart){
+      var dy=S.dragStart.y-p.y;
+      if(dy< -30){ bad(ri(2,4)); say('往回拖了','no'); S.dragStart=p; S.dragAcc=0; return; }
+      S.dragAcc+=Math.max(0,(S.dragStart.y-p.y));
+      S.dragStart=p;
+      if(S.dragAcc>56){ S.dragAcc=0; good(ri(2,4)); }
+      if(p.x<8||p.x>W-8||p.y<8){ bad(ri(3,5)); say('拖出画面了','no'); S.dragStart=null; }
+    }else if(st===4&&S.ptr===e.pointerId){
+      var gx=180,gy=stoneGuardY()-40;
+      var dx=p.x-gx, dyy=p.y-gy;
+      var rad=Math.sqrt(dx*dx+dyy*dyy);
+      if(rad>130){ bad(ri(2,4)); say('手离开剑柄了','no'); S.ptr=null; return; }
+      var ang=Math.atan2(dyy,dx);
+      if(S.rubLastAng!=null){
+        var da=ang-S.rubLastAng;
+        while(da>Math.PI)da-=Math.PI*2;
+        while(da<-Math.PI)da+=Math.PI*2;
+        S.rubAcc+=Math.abs(da);
+        if(S.rubAcc>Math.PI*1.6){ S.rubAcc=0; good(ri(2,4)); }
+        if(Math.abs(da)>0.001)S.rubStill=S.stageT;
+      }
+      S.rubLastAng=ang;
+    }
+  }
+  function onUp(e){
+    if(!S.active)return;
+    var st=S.stage;
+    if(st===0){
+      if(S.hold&&S.hold.on){
+        var held=(performance.now()-S.hold.at)/1000;
+        S.hold.on=false; S.ptr=null;
+        if(held<0.3){ bad(ri(2,4)); say('松太早，剑滑回去','no'); }
+        else if(held>3.4){ /* 已在 tick 里处理 */ }
+        else good(ri(2,3));
+      }
+    }else if(st===2){
+      if(S.alt.down){
+        var held2=(performance.now()-S.alt.downAt)/1000;
+        var hit2=S.alt.hit; S.alt.down=0; S.alt.dir=0; S.ptr=null;
+        if(held2<0.5) bad(ri(2,4));
+        else if(hit2===0){ bad(ri(2,4)); say('晃的幅度太小，没晃开','no'); }
+      }
+    }else if(st===3){
+      S.dragStart=null;
+    }else if(st===4){
+      if(e.pointerId===S.ptr)S.ptr=null;
+    }else if(st===5){
+      S.fDown[e.pointerId]=false;
+    }else if(st===6){
+      if(S.hold&&S.hold.on){
+        var v=S.gauge, held=(performance.now()-S.hold.at)/1000;
+        S.hold.on=false;
+        if(held<0.25){ bad(ri(5,9)); say('按得太短，没使上劲','no'); }
+        else if(v>=42&&v<=58) good(ri(1,3));
+        else{ bad(ri(5,9)); say('力道越界了','no'); }
+      }
+    }
+  }
+
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);onDown(e);},{passive:false});
+  cv.addEventListener('pointermove',function(e){e.preventDefault();onMove(e);},{passive:false});
+  cv.addEventListener('pointerup',function(e){e.preventDefault();onUp(e);},{passive:false});
+  cv.addEventListener('pointercancel',function(e){e.preventDefault();onUp(e);},{passive:false});
+  window.addEventListener('contextmenu',function(e){e.preventDefault()});
+
+  startGame();
+
+window.MT_TUTORIAL=(function(){
+  var a=[];
+  for(var i=0;i<STAGES.length;i++){ a.push({h:STAGES[i].n, p:STAGES[i].sub+' 对：'+STAGES[i].ok+' 错：'+STAGES[i].no}); }
+  return a;
+})();
+window.MT_GAME={
+ start:function(){ S.started=false; S.prog=0; S.lift=0; S.rb=0; S.sec=0; S.stage=0; lastProg=-1; lastStage=-1; pauseAndCard(0); },
+ pause:function(){ S.active=false; S.running=false; },
+ resume:function(){ if(card.classList.contains('on')||S.win||endEl.classList.contains('on'))return; S.active=true; S.running=true; lastTsFix(); },
+ stats:function(){ return [['进度',pctNow()+'%'],['用时',cents().toFixed(1)+'s'],['回退',S.rb+' 次'],['剑长','×'+MULT.toFixed(2)]]; },
+ extraHTML:function(){
+   if(!CHEAT)return '';
+   var h='<div class="k" style="margin:10px 0 6px;font-size:10px;letter-spacing:.2em;font-weight:900;opacity:.7">选择阶段</div><div class="plist" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+   for(var i=0;i<STAGE_N;i++) h+='<button data-st="'+i+'" style="height:34px;border:2px solid var(--i);border-radius:8px;background:var(--bg);color:var(--i);font-weight:900;font-size:11px;font-family:inherit">'+(i+1)+' · '+STAGES[i].n+'</button>';
+   return h+'</div>';
+ },
+ bindExtra:function(box){
+   var bs=box.querySelectorAll('[data-st]');
+   for(var i=0;i<bs.length;i++) bs[i].addEventListener('click',function(){
+     var st=+this.getAttribute('data-st');
+     if(window.MT)MT.resume(); jumpStage(st);
+   });
+ }
+};
+
+})();
+</script>
+</body>
+</html>

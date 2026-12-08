@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>排行榜 · 摸鱼台</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+:root{--bg1:#f3f1ec;--bg2:#e9e7e2;--bg3:#e2dfd8;--paper:#fff;--ink:#111;--line:#111;--sub:#3b3b3b;--muted:#8a8a8a;--shade:rgba(0,0,0,.18)}
+body.dark{--bg1:#262b34;--bg2:#191c22;--bg3:#0e1014;--paper:#20242c;--ink:#f0ece1;--line:#d9d4c6;--sub:#cbc8bf;--muted:#8b8f98;--shade:rgba(0,0,0,.5)}
+body{background-color:var(--bg2);background-image:radial-gradient(circle at 50% 0%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+  color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;transition:background-color .25s,color .25s}
+#rankApp{max-width:560px;margin:0 auto;height:100%;padding:14px 14px 12px;overflow:auto}
+.rk-wrap{display:flex;flex-direction:column;gap:10px}
+.rk-bar{display:flex;align-items:center;gap:10px}
+.rk-bar b{flex:1;text-align:center;font-size:19px;font-weight:900;letter-spacing:.18em}
+.rk-back,.rk-theme{height:38px;min-width:38px;padding:0 12px;border:2px solid var(--line);border-radius:9px;background:var(--paper);
+  color:var(--ink);font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 3px 0 var(--shade);cursor:pointer}
+.rk-theme{padding:0 10px;font-size:17px}
+.rk-back:active,.rk-theme:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shade)}
+.rk-games{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rk-games::-webkit-scrollbar{display:none}
+.rk-g{flex:0 0 auto;height:34px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--paper);
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:900;letter-spacing:.05em;box-shadow:0 2px 0 var(--shade);cursor:pointer}
+.rk-g.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rk-card{flex:1;display:flex;flex-direction:column;background:var(--paper);border:2.5px solid var(--line);border-radius:14px;
+  box-shadow:0 5px 0 var(--shade);padding:12px;transition:background .25s,color .25s,border-color .25s}
+.rk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rk-head b{font-size:18px;font-weight:900;letter-spacing:.05em}
+.rk-head span{font-size:10px;font-weight:900;letter-spacing:.08em;padding:4px 8px;border-radius:6px;background:var(--bg3);color:var(--muted)}
+.rk-metrics{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.rk-m{font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:6px 9px;border-radius:7px;
+  border:1.5px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.rk-m.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rk-big{background:var(--bg3);border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:9px}
+.rk-big span{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;color:var(--muted)}
+.rk-big b{display:block;font-size:27px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.rk-big em{display:block;font-style:normal;font-size:10px;font-weight:800;color:var(--muted);margin-top:2px}
+.rk-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;min-height:80px;overflow:auto}
+.rk-list li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg3)}
+.rk-list li i{font-style:normal;font-size:11.5px;font-weight:900;color:var(--muted);min-width:14px}
+.rk-list li b{font-size:14.5px;font-weight:900;min-width:40px;font-variant-numeric:tabular-nums}
+.rk-list li span{flex:1;font-size:10.5px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-list li em{font-style:normal;font-size:9.5px;color:var(--muted)}
+.rk-list li.empty{justify-content:center;font-size:11px;font-weight:800;color:var(--muted);line-height:1.6;text-align:center}
+.rk-go{margin-top:9px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:9px;
+  background:#1f4b3a;color:#f6f2e2;font-size:13px;font-weight:900;letter-spacing:.12em;text-decoration:none;box-shadow:0 3px 0 var(--shade)}
+.rk-go:active{transform:translateY(3px);box-shadow:none}
+.rk-sum{display:flex;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:11px;padding:9px 11px;box-shadow:0 3px 0 var(--shade)}
+.rk-sum span{flex:1;text-align:center;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+.rk-sum b{display:block;font-size:15px;font-weight:900;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.rk-tip{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.7;margin:0}
+.rk-sum b,.rk-sum span{white-space:nowrap}
+.rk-src{display:flex;gap:6px;margin:-2px 0 8px}
+.rk-src button{flex:1;height:30px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted);font-family:inherit;font-size:11px;font-weight:900;letter-spacing:.06em;cursor:pointer}
+.rk-src button.on{background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+<div id="rankApp"></div>
+<script src="rank.js"></script>
+</body>
+</html>
