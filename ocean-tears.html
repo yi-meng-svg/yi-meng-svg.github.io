@@ -814,7 +814,7 @@ function startGame(){
 function endGame(win){
   if(state==='end') return;
   state='end';
-  MT.pending(score,count);
+  if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(score,count);
   $('endTitle').textContent=win?'摸到海洋之泪了':'被海浪卷走了';
   $('endInfo').innerHTML='用时 '+Math.floor(elapsed/60)+' 分 '+Math.floor(elapsed%60)+' 秒<br>'+
     '开壳 '+count+' 个 · 点数 '+score+'<br>'+

@@ -1371,7 +1371,7 @@ D('resume').addEventListener('click',function(){S.view='play';ovl('pauseOv',0);}
   b.style.cssText='margin-top:6px;height:34px;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:.06em;'
   b.style.cssText+='border:2px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer';
   b.addEventListener('click',function(){
-    ovl('pauseOv',0); S.view='pause'; MT.pending(S.score,S.wave);
+    ovl('pauseOv',0); S.view='pause'; if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(S.score,S.wave);
   });
   var box=D('pauseOv'); if(box) box.appendChild(b);
 })();

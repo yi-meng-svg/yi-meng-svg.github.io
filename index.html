@@ -158,8 +158,8 @@ body.dark.mode-dragon .intro{color:#d3c6e2}
     <header class="bar"><span class="rb">摸</span><span class="rb">鱼</span><span class="rb">台</span></header>
     <div class="cats">
       <button class="cat" type="button" data-cat="mini"><span class="vname">小游戏</span><span class="cnt">8 款</span></button>
+      <button class="cat" type="button" data-cat="more"><span class="vname">挂机</span><span class="cnt">1 款</span></button>
       <button class="cat hot" type="button" data-cat="prank"><span class="vname">恶搞</span><span class="cnt">3 款</span></button>
-      <button class="cat" type="button" data-cat="more"><span class="vname">更多</span><span class="cnt">空</span></button>
       <div class="catstack">
         <button class="cat" type="button" data-cat="rank"><span class="vname">排行榜</span><span class="cnt">9 款 · 5 项</span></button>
         <button class="cat" type="button" id="styleBtn" data-cat="style"><span class="vname">风格</span><span class="cnt">7 套外观</span></button>
@@ -219,7 +219,7 @@ prank:{name:'恶搞',items:[
   {n:'安卓番茄',d:'旋转的番茄⚡',u:'spinning-tomato.html',c:'tomato'},
   {n:'十八码斗罗',d:'九十一级强攻系十八码斗罗',u:'douluo-brother.html',c:'bk'},
   {n:'制取甲鱼',d:'实验室制取甲鱼，通过 H+O+O+□ 的方式制取你的甲鱼',u:'lab-turtle.html',c:'ink'}]},
-more:{name:'更多',items:[]},
+more:{name:'挂机',items:[{n:'培育番茄',d:'种植番茄,成为茄皇（）',u:'tomato-grow.html',c:'farm'}]},
 style:{name:'风格',items:[
   {n:'初始',k:'default'},
   {n:'纯白',k:'white'},
@@ -610,6 +610,65 @@ function ssInit(){
       }});
   }
 }
+
+/* ---------- 挂机·培育番茄：番茄田背景 ---------- */
+var FM={t:0,items:[]};
+function fmTomato(g,x,y,r,rot,alpha,crown){
+  g.save(); g.translate(x,y); g.rotate(rot); g.globalAlpha=alpha;
+  g.fillStyle='#d9432b';
+  g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.fill();
+  g.fillStyle='rgba(255,255,255,.24)';
+  g.beginPath(); g.arc(-r*.3,-r*.35,r*.17,0,Math.PI*2); g.fill();
+  g.fillStyle='#3f8f3b';
+  for(var k=-2;k<=2;k++){
+    g.save(); g.rotate(k*.36);
+    g.beginPath(); g.moveTo(0,-r*.72); g.quadraticCurveTo(-r*.2,-r*.98,0,-r*1.12);
+    g.quadraticCurveTo(r*.2,-r*.98,0,-r*.72); g.fill(); g.restore();
+  }
+  g.strokeStyle='#2f6b2b'; g.lineWidth=Math.max(2,r*.07);
+  g.beginPath(); g.moveTo(0,-r*.9); g.lineTo(0,-r*1.28); g.stroke();
+  if(crown){
+    g.fillStyle='#f2c53d'; g.strokeStyle='#8b6416'; g.lineWidth=2;
+    g.beginPath();
+    g.moveTo(-r*.46,-r*1.28); g.lineTo(-r*.34,-r*1.62); g.lineTo(-r*.12,-r*1.36);
+    g.lineTo(0,-r*1.7); g.lineTo(r*.12,-r*1.36); g.lineTo(r*.34,-r*1.62);
+    g.lineTo(r*.46,-r*1.28); g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+BG.farm={init:function(){
+  sceneSize(); bLast=0; FM.t=0; FM.items=[];
+  var W=innerWidth,H=innerHeight,n=(W>520?9:7),i;
+  for(i=0;i<n;i++){
+    FM.items.push({
+      x:24+(i+.5)*(W-48)/n,
+      y:H*(.16+(i%3)*.15)+Math.random()*18,
+      r:Math.min(46,Math.max(22,W*(.055+Math.random()*.028))),
+      rot:(Math.random()-.5)*.22, ph:Math.random()*6.28,
+      a:.62+Math.random()*.18, crown:i===1
+    });
+  }
+},step:function(dt,ts){
+  FM.t+=dt;
+  var W=innerWidth,H=innerHeight,dark=document.body.classList.contains('dark');
+  SX.clearRect(0,0,W,H);
+  var sky=SX.createLinearGradient(0,0,0,H);
+  if(dark){ sky.addColorStop(0,'#20261f'); sky.addColorStop(.6,'#171c16'); sky.addColorStop(1,'#0e120d'); }
+  else { sky.addColorStop(0,'#f8f1dc'); sky.addColorStop(.62,'#f0e4c8'); sky.addColorStop(1,'#e5d6b6'); }
+  SX.fillStyle=sky; SX.fillRect(0,0,W,H);
+  SX.fillStyle=dark?'#2c3a24':'#cddcb0';
+  SX.beginPath(); SX.moveTo(0,H*.58); SX.lineTo(W*.25,H*.46); SX.lineTo(W*.5,H*.56); SX.lineTo(W*.76,H*.44); SX.lineTo(W,H*.58); SX.lineTo(W,H); SX.lineTo(0,H); SX.fill();
+  SX.fillStyle=dark?'#352b1d':'#a97a4b'; SX.fillRect(0,H*.72,W,H*.28);
+  SX.strokeStyle=dark?'rgba(255,230,190,.10)':'rgba(80,50,25,.16)'; SX.lineWidth=2;
+  for(var y=H*.76;y<H;y+=12){ SX.beginPath(); SX.moveTo(0,y); SX.lineTo(W,y+5); SX.stroke(); }
+  for(var i=0;i<FM.items.length;i++){
+    var o=FM.items[i], sway=Math.sin(FM.t*.9+o.ph)*6;
+    SX.strokeStyle=dark?'rgba(120,170,90,.32)':'rgba(65,120,50,.38)'; SX.lineWidth=3;
+    SX.beginPath(); SX.moveTo(o.x+sway,0); SX.quadraticCurveTo(o.x+sway+14,o.y*.55,o.x+sway,o.y-o.r*1.3); SX.stroke();
+    fmTomato(SX,o.x+sway,o.y,o.r,o.rot+Math.sin(FM.t+o.ph)*.04,o.a,o.crown);
+  }
+}};
+
 BG.td={init:tdInit,step:tdStep};
 BG.ocean={init:ocInit,step:ocStep};
 BG.bk={init:bkInit,step:drStep};

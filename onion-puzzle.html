@@ -226,7 +226,7 @@ body{margin:0;overflow:hidden;background:#e9e7e2;
     tmEl.textContent=fmt(ms);
     var nw=!b||ms<+b[0]||(ms==+b[0]&&mv<+b[1]);
     if(nw) LS.s('dc'+N,ms+'|'+mv);
-    MT.pending(Math.round(ms/1000),mv);
+    if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(Math.round(ms/1000),mv);
     document.getElementById('wT').textContent=fmt(ms);
     document.getElementById('wM').textContent=mv;
     document.getElementById('wB').textContent=nw?'▲ 新纪录！':'最佳 '+fmt(+b[0]);

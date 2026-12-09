@@ -30,7 +30,7 @@
   var KREG = 'mt-games', KTHEME = 'mt-theme', KAUTH = 'mt-auth';
   var CLOUD = { url: 'https://ndszejdubtatdufpcnwh.supabase.co', key: 'sb_publishable_yu-ZemD1-BOUekXNVxMKHw_sn54Qmrd' };
 
-  /* ---- 内置 8 款（新游戏不需要改这里，register 会自动追加）---- */
+  /* ---- 内置 9 款（新游戏不需要改这里，register 会自动追加）---- */
   var BUILTIN = [
     { id: 'tudou', name: '土豆保龄球', unit: '分', sub: '波次', url: 'potato-bowling.html' },
     { id: 'shihan', name: '愤怒的小石', unit: '分', sub: '波次', url: 'angry-stones.html' },
@@ -40,7 +40,8 @@
     { id: 'hg', name: '红狗上云端', unit: '层', sub: '最高层', url: 'red-dog.html' },
     { id: 'lm', name: '谷歌小猫', unit: '分', sub: '距离', url: 'chrome-dino.html' },
     { id: 'dacong', name: '葱容道', unit: '秒', sub: '步数', url: 'onion-puzzle.html' },
-    { id: 'shijian', name: '拔出石剑', unit: '分', sub: '回退', url: 'stone-sword.html' }
+    { id: 'shijian', name: '拔出石剑', unit: '分', sub: '回退', url: 'stone-sword.html' },
+    { id: 'farm', name: '培育番茄', unit: '金币', sub: '单颗克数', url: 'tomato-grow.html' }
   ];
 
   function G(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }

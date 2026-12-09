@@ -462,7 +462,7 @@ function demonHit(){
 }
 function girlEnd(win){
   S.over=true; S.run=false;
-  MT.pending(S.score,S.dan);
+  if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(S.score,S.dan);
   sfx(win?'evolve':'die');
   $('overTitle').textContent=win?'化形圆满':'丹心散尽';
   $('overScore').textContent=S.score;

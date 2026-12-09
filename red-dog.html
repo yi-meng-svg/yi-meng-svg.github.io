@@ -143,7 +143,7 @@ function step(dt) {
     }
     if (st === 'jump' && je >= K.up + K.down) {      // 空跳：只扣心，回原位
       hp--; py = jy; px = jx;
-      if (hp <= 0) { st = 'over'; clearIn(); MT.pending(best, best); return; }
+      if (hp <= 0) { st = 'over'; clearIn(); if(window.MT&&MT.cheat&&MT.cheat())MT.foul(); MT.pending(best, best); return; }
       st = 'stand';
     }
   } else {
@@ -151,7 +151,7 @@ function step(dt) {
     const prev = py; py -= vy * dt;
     const l = findLand(prev, py, -1);
     if (l) { ly = l.i; py = l.y; vy = 0; st = 'stand'; best = Math.max(best, ly); }
-    else if (py < cam) { st = 'over'; clearIn(); MT.pending(best, best); return; }
+    else if (py < cam) { st = 'over'; clearIn(); if(window.MT&&MT.cheat&&MT.cheat())MT.foul(); MT.pending(best, best); return; }
   }
 
   // 场景只在站稳后上移

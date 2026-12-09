@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>培育番茄 · 摸鱼台</title>
+<link rel="stylesheet" href="shared.css">
+<script>window.MT_CFG={id:'farm',name:'培育番茄',unit:'金币',sub:'单颗克数',cat:'挂机',desc:'播种、浇水、除虫，番茄在后台也会长；收成进商店按品质卖，每天自动结算金币与最大单颗。'};</script>
+<script src="shared.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:linear-gradient(180deg,#f7f1df,#eee3c8 55%,#e7d8b7);color:#2a2114;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#farm{height:100dvh;max-width:620px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.hd{display:flex;align-items:center;gap:8px;background:#fffdf4;border:2px solid #2a2114;border-radius:10px;
+  box-shadow:0 3px 0 rgba(42,33,20,.35);padding:7px 9px;font-size:12px;font-weight:900}
+.hd .coin{font-size:15px;letter-spacing:.02em}
+.hd .coin b{color:#b3541e}
+.hd .wx{margin-left:auto;padding:3px 8px;border:2px solid #2a2114;border-radius:20px;background:#fff6d6;font-size:11px}
+.hd .best{font-size:11px;color:#5d4b33}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
+@media (orientation:landscape){.grid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}}
+.plot{position:relative;min-height:0;border:2px solid #2a2114;border-radius:10px;overflow:hidden;cursor:pointer;
+  background:#8d6540;box-shadow:0 3px 0 rgba(42,33,20,.3);display:flex;flex-direction:column;touch-action:manipulation}
+.plot.locked{background:#cbbfa7;border-style:dashed;cursor:default;opacity:.55}
+.plot .sky{position:absolute;inset:0 0 34%;background:linear-gradient(180deg,#dfeef2,#f3f7e9 70%,#e6efd4)}
+.plot .ground{position:absolute;inset:34% 0 0;background:
+  repeating-linear-gradient(0deg,rgba(60,36,18,.14) 0 2px,transparent 2px 12px),
+  linear-gradient(180deg,#9a7048,#795334)}
+.plot .ridge{position:absolute;left:8%;right:8%;bottom:9%;height:44%;border-radius:50%/55%;
+  background:radial-gradient(ellipse at 50% 30%,#6b4528,#4e311b 70%);box-shadow:inset 0 6px 0 rgba(255,255,255,.06)}
+.plant{position:absolute;left:50%;bottom:15%;width:86%;height:82%;transform:translateX(-50%);pointer-events:none}
+.plant svg{display:block;width:100%;height:100%;overflow:visible}
+.plant .leafg,.plant .flowerg,.plant .fruitg{opacity:0;transition:opacity .3s}
+.plant .stemShort,.plant .stemTall{opacity:0;transition:opacity .3s,transform .3s}
+.stemTall{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.55)}
+.plot.s0 .plant{display:none}
+.plot.s1 .stemShort{opacity:1}
+.plot.s1 .leafg.l1{opacity:1}
+.plot.s2 .stemTall{opacity:1;transform:scaleY(.55)}
+.plot.s2 .leafg.l1,.plot.s2 .leafg.l2{opacity:1}
+.plot.s3 .stemTall{opacity:1;transform:scaleY(.72)}
+.plot.s3 .leafg.l1,.plot.s3 .leafg.l2,.plot.s3 .leafg.l3{opacity:1}
+.plot.s3 .flowerg{opacity:1}
+.plot.s4 .stemTall{opacity:1;transform:scaleY(.88)}
+.plot.s4 .leafg.l1,.plot.s4 .leafg.l2,.plot.s4 .leafg.l3{opacity:1}
+.plot.s4 .fruitg{opacity:1;transform:scale(calc(var(--fs,1)*.72));filter:hue-rotate(-20deg) saturate(.95)}
+.plot.s5 .stemTall{opacity:1;transform:scaleY(1)}
+.plot.s5 .leafg.l1,.plot.s5 .leafg.l2,.plot.s5 .leafg.l3{opacity:1}
+.plot.s5 .fruitg{opacity:1;transform:scale(var(--fs,1));filter:none}
+.plot.s5.giant .fruitg{transform:scale(calc(var(--fs,1)*1.16))}
+.fruitg{transform-box:fill-box;transform-origin:50% 96%;transition:opacity .3s,transform .35s,filter .35s}
+.plot.ripe .plant{animation:plantBob 1.7s ease-in-out infinite}
+@keyframes plantBob{50%{transform:translateX(-50%) translateY(-3px)}}
+.plot.locked .plant,.plot.locked .seed,.plot.empty .seed{display:none!important}
+.seed{position:absolute;left:50%;bottom:8%;width:20%;height:11%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 40% 30%,#76502c,#4a2c15);border:2px solid #2f1b0c;border-radius:50%;
+  box-shadow:0 6px 10px rgba(31,17,6,.35)}
+.plot:not(.s0) .seed{display:none}
+.meta{position:relative;z-index:2;margin-top:auto;background:rgba(255,253,244,.94);border-top:2px solid #2a2114;
+  padding:3px 6px 4px;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900}
+.meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{margin-left:auto;font-size:9.5px;color:#6a5a43}
+.wbar{position:relative;z-index:2;height:5px;background:#2a2114}
+.wbar i{display:block;height:100%;background:#52b7e8;transition:width .4s}
+.bd{position:absolute;z-index:3;top:4px;left:4px;background:rgba(255,253,244,.94);border:2px solid #2a2114;
+  border-radius:14px;padding:1px 6px;font-size:9.5px;font-weight:900}
+.bd:empty{display:none}
+.bd.blue{background:#e3f3ff}
+.bd.red{background:#ffe0d6}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar .mt-ub{flex:1 1 0;min-width:72px;font-size:11.5px;padding:8px 4px;background:#fffdf4;color:#2a2114}
+.bar .mt-ub small{font-size:9px;opacity:.7;margin-left:2px}
+.auto{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;white-space:nowrap;
+  background:#fffdf4;border:2px solid #2a2114;border-radius:9px;padding:6px 8px;box-shadow:0 3px 0 rgba(42,33,20,.25)}
+.auto input{width:14px;height:14px;accent-color:#3f8f3b}
+.foot{font-size:10px;line-height:1.5;color:#5d4b33;display:flex;justify-content:space-between;gap:8px;padding:0 2px}
+
+/* ---------- 番茄商店 ---------- */
+#shop{position:fixed;inset:0;z-index:870;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(42,33,20,.45);padding:12px}
+#shop.on{display:flex}
+.shop-panel{width:100%;max-width:480px;max-height:82dvh;background:#fffdf4;border:2px solid #2a2114;
+  border-radius:14px;box-shadow:0 6px 0 rgba(42,33,20,.35);display:flex;flex-direction:column;overflow:hidden}
+.shop-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid #2a2114;
+  background:#fff6d6;font-size:15px;font-weight:900}
+.shop-hd span{margin-left:auto;font-size:10.5px;font-weight:700;color:#6a5a43}
+.shop-hd button{width:30px;height:28px;border:2px solid #2a2114;border-radius:8px;background:#fffdf4;
+  color:#2a2114;font-size:16px;font-weight:900;line-height:1;cursor:pointer}
+.shop-sum{padding:8px 12px;font-size:11px;font-weight:800;color:#5d4b33;border-bottom:1px dashed #c8b99d}
+.shop-list{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:7px}
+.shop-empty{display:none;padding:24px 12px;text-align:center;font-size:12px;color:#7a6a52}
+.shop-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;
+  border:2px solid #2a2114;border-radius:10px;background:#fffaf0;padding:8px 9px}
+.shop-row .sq{font-size:12px;font-weight:900;white-space:nowrap}
+.shop-row .sg{font-size:10.5px;color:#5d4b33;line-height:1.35}
+.shop-row .sg b{display:block;font-size:10px;color:#8a7353;font-weight:700}
+.shop-row button{border:2px solid #2a2114;border-radius:8px;background:#e9f4df;color:#22431c;
+  font-size:10.5px;font-weight:900;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.shop-ft{padding:9px 10px;border-top:2px solid #2a2114;background:#fff6d6;display:flex;gap:8px}
+.shop-ft button{flex:1;border:2px solid #2a2114;border-radius:9px;background:#3f8f3b;color:#fff8e8;
+  font-size:12px;font-weight:900;padding:10px;cursor:pointer;box-shadow:0 3px 0 rgba(42,33,20,.3)}
+.shop-ft button:disabled{opacity:.45;box-shadow:none;cursor:default}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(8px);z-index:950;max-width:86vw;
+  background:#211a11;color:#fff8e8;font-size:12px;font-weight:800;padding:7px 12px;border-radius:18px;
+  opacity:0;pointer-events:none;transition:.18s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="farm">
+  <header class="hd">
+    <div class="coin">🪙 <b id="coins">0</b></div>
+    <div class="best">最大 <b id="maxg">0</b> g</div>
+    <div class="wx" id="wx">☀️ 晴</div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="bar">
+    <button class="mt-ub" id="waterAll" type="button">💧 全部浇水</button>
+    <button class="mt-ub" id="fert" type="button">🧪 施肥<small id="fertCost">300</small></button>
+    <button class="mt-ub" id="expand" type="button">➕ 扩地<small id="expCost">600</small></button>
+    <button class="mt-ub" id="shopBtn" type="button">🏪 商店<small id="shopBadge">0</small></button>
+    <label class="auto"><input type="checkbox" id="autoSow" checked>自动重种</label>
+  </div>
+
+  <div class="foot"><span>关掉页面也会长，回来按真实时间补算（最多 24 小时）</span><span id="settleTip">今日未结算</span></div>
+</div>
+<div id="shop">
+  <section class="shop-panel">
+    <header class="shop-hd">番茄商店 <span id="shopSum">仓库 0 颗</span><button id="shopClose" type="button">×</button></header>
+    <div class="shop-sum" id="shopPrice">普通 3 金币/g · 过熟 1.8 · 虫咬 2.1 · 处理 1.26</div>
+    <div class="shop-list" id="shopList"></div>
+    <div class="shop-empty" id="shopEmpty">仓库还是空的，先去地里收番茄。</div>
+    <footer class="shop-ft"><button id="sellAll" type="button">全部卖出 0 金币</button></footer>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='mt-farm-v1', DAY_MS=864e5, H=3600, TOTAL=10*H, WATER_MAX=5*H, RIPE_WIN=2*H*1000;
+  var STAGES=[[0,H,'种子'],[H,2.5*H,'发芽'],[2.5*H,5*H,'幼苗'],[5*H,7*H,'开花'],[7*H,10*H,'结果'],[10*H,99,'成熟']];
+  var WX={sun:{n:'☀️ 晴',f:1},rain:{n:'🌧️ 雨',f:.6},dry:{n:'🌵 旱',f:1.5},wind:{n:'🌬️ 风',f:1.1}};
+  var S=null, timer=0, running=false, saveTick=0, nodes=[];
+  var SHOP={normal:{n:'普通番茄',p:3,ic:'🍅'},over:{n:'过熟番茄',p:1.8,ic:'🍅'},pest:{n:'虫咬番茄',p:2.1,ic:'🐛'},bad:{n:'处理果',p:1.26,ic:'🍅'}};
+  var FERT_COST=300, EXPAND_COST=[600,1200,2500,5000,10000];
+
+  function now(){return Date.now()}
+  function rand(a,b){return a+Math.random()*(b-a)}
+  function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+  function fmt(n){return Math.round(n).toLocaleString('zh-CN')}
+
+  function emptyPlot(){return {g:0,water:WATER_MAX,dry:0,pest:false,ripeAt:0,dead:false,empty:true,giant:false,fert:false}}
+  function newPlot(){
+    var p=emptyPlot();
+    p.empty=false;
+    p.giant=Math.random()<0.005;
+    p.size=rand(.78,1.25);
+    return p;
+  }
+  function initState(){
+    S={coins:0,maxG:0,total:0,watered:0,plots:[],inv:[],lastTick:now(),lastDay:'',weather:'sun',weatherDay:'',cheat:false};
+    for(var i=0;i<3;i++) S.plots.push(newPlot());
+    S.lastDay=dayKey(now());
+  }
+  function load(){
+    var raw=localStorage.getItem(KEY), o=null;
+    try{o=raw?JSON.parse(raw):null}catch(e){o=null}
+    if(!o||!o.plots||!o.plots.length){initState();return}
+    S=o;
+    if(!S.lastTick||S.lastTick>now()) S.lastTick=now();
+    if(!Array.isArray(S.inv)) S.inv=[];
+    S.plots.forEach(function(p){
+      p.water=clamp(+p.water||0,0,WATER_MAX); p.g=clamp(+p.g||0,0,TOTAL);
+      p.dry=clamp(+p.dry||0,0,DAY_MS); p.pest=!!p.pest; p.dead=!!p.dead; p.empty=!!p.empty; p.fert=!!p.fert; p.giant=!!p.giant; p.size=clamp(+p.size||1,.7,1.4);
+    });
+    advance(now());
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  }
+
+  function dayRoll(t){
+    var k=dayKey(t);
+    if(S.weatherDay===k) return;
+    S.weatherDay=k;
+    var keys=['sun','sun','sun','rain','dry','wind'];
+    S.weather=keys[Math.floor(Math.random()*keys.length)];
+    // 雨天自动补水
+    if(S.weather==='rain') S.plots.forEach(function(p){ if(!p.empty&&!p.dead&&p.g<TOTAL){p.water=WATER_MAX;p.dry=0} });
+    // 每天有概率生虫
+    S.plots.forEach(function(p){
+      if(!p.empty&&!p.dead&&p.g<TOTAL&&Math.random()<0.15) p.pest=true;
+    });
+  }
+
+  function advance(t){
+    var dt=(t-S.lastTick)/1000;
+    if(dt<0){ S.lastTick=t; toast('检测到时间回拨，生长已暂停'); return }
+    if(dt>DAY_MS) dt=DAY_MS;
+    if(dt<=0){ S.lastTick=t; return }
+    dayRoll(t);
+    var speed=S.cheat?10:1, wf=(WX[S.weather]||WX.sun).f;
+    S.plots.forEach(function(p){
+      if(p.empty||p.dead) return;
+      if(p.g>=TOTAL){
+        if(!p.ripeAt) p.ripeAt=t;
+        return;
+      }
+      var need=(TOTAL-p.g)/speed;
+      var use=Math.min(dt,need);
+      var waterUse=use*wf;
+      var got=Math.min(waterUse,p.water);
+      p.water-=got;
+      var grown=got/wf;
+      p.g=Math.min(TOTAL,p.g+grown*speed);
+      var dry=use-grown;
+      if(dry>0){
+        p.dry+=dry;
+        if(p.dry>=DAY_MS) p.dead=true;
+      } else if(p.water>0){ p.dry=Math.max(0,p.dry-dt*0.5) }
+      if(p.g>=TOTAL){ p.g=TOTAL; if(!p.ripeAt) p.ripeAt=t }
+    });
+    S.lastTick=t;
+  }
+
+  function stageOf(p){
+    if(p.empty) return -1;
+    for(var i=STAGES.length-1;i>=0;i--) if(p.g>=STAGES[i][0]) return i;
+    return 0;
+  }
+  function stageName(p){
+    if(p.dead) return '枯死';
+    if(p.empty) return '空地';
+    if(p.g>=TOTAL) return '成熟';
+    return STAGES[stageOf(p)][2];
+  }
+  function isRipe(p){return !p.empty&&!p.dead&&p.g>=TOTAL}
+  function overripe(p){return isRipe(p)&&p.ripeAt&&now()-p.ripeAt>RIPE_WIN}
+  function gramsOf(p){
+    var base=120+Math.round(40*(p.water/WATER_MAX))+(p.pest?0:15);
+    base=Math.round(base*(1-Math.min(1,p.dry/DAY_MS)*0.3));
+    base=Math.round(base*(p.size||1)*rand(.94,1.06));
+    if(p.giant) base=Math.round(base*rand(5,10));
+    return base;
+  }
+  function harvest(i){
+    var p=S.plots[i]; if(!isRipe(p)) return;
+    var g=Math.round(gramsOf(p));
+    var q=overripe(p)?(p.pest?'bad':'over'):(p.pest?'pest':'normal');
+    S.inv.push({g:g,q:q});
+    S.total++;
+    if(g>S.maxG) S.maxG=g;
+    toast('收获 '+fmt(g)+'g，放进商店待售'+(p.giant?' · 番茄王!':'')+(overripe(p)?' · 过熟':''));
+    if(document.getElementById('autoSow').checked) S.plots[i]=newPlot(); else S.plots[i]=emptyPlot();
+    paint(); save();
+    if(document.getElementById('shop').classList.contains('on')) renderShop();
+  }
+  function sow(i){
+    var p=S.plots[i]; if(!p.empty&&!p.dead) return;
+    S.plots[i]=newPlot(); toast('种下了一颗番茄'); paint(); save();
+  }
+  function water(i){
+    var p=S.plots[i]; if(p.empty||p.dead) return;
+    p.water=WATER_MAX; p.dry=0; S.watered++;
+    toast('浇水完成，能撑 5 小时'); paint(); save();
+  }
+  function tapPlot(i){
+    if(i>=S.plots.length){ toast('这块地还没开垦，先扩地'); return }
+    var p=S.plots[i];
+    if(p.empty||p.dead){ sow(i); return }
+    if(isRipe(p)){ harvest(i); return }
+    if(p.pest){ p.pest=false; toast('虫子抓掉了，产量恢复'); paint(); save(); return }
+    if(p.water<1.2*H){ water(i); return }
+    toast(stageName(p)+' · 还需 '+Math.ceil((TOTAL-p.g)/H*10)/10+' 小时');
+  }
+
+  function settle(){
+    var k=dayKey(now());
+    if(S.lastDay===k) return;
+    S.lastDay=k;
+    if(S.cheat){ toast('作弊模式，今日不结算'); return }
+    if(S.coins<=0){ return }
+    window.MT.commit(S.coins,S.maxG);
+    toast('今日自动结算：'+fmt(S.coins)+' 金币 · 最大 '+fmt(S.maxG)+'g');
+  }
+
+  function invTotal(){
+    var n=S.inv.length,g=0; S.inv.forEach(function(x){g+=x.g||0});
+    return {n:n,g:Math.round(g)};
+  }
+  function renderShop(){
+    var list=document.getElementById('shopList'), empty=document.getElementById('shopEmpty');
+    var agg={},totalG=0,totalV=0,totalN=S.inv.length;
+    S.inv.forEach(function(x){
+      var k=SHOP[x.q]?x.q:'normal'; if(!agg[k]) agg[k]={n:0,g:0}; agg[k].n++; agg[k].g+=x.g||0;
+      totalG+=x.g||0;
+    });
+    var html=''; ['normal','over','pest','bad'].forEach(function(k){
+      var a=agg[k]; if(!a) return;
+      var v=Math.round(a.g*SHOP[k].p); totalV+=v;
+      html+='<div class="shop-row"><span class="sq">'+SHOP[k].ic+' '+SHOP[k].n+'</span>'+
+        '<span class="sg">'+fmt(a.n)+' 颗 · '+fmt(a.g)+'g<b>'+SHOP[k].p+' 金币/g</b></span>'+
+        '<button type="button" data-q="'+k+'">卖 '+fmt(v)+'</button></div>';
+    });
+    list.innerHTML=html;
+    list.style.display=totalN?'flex':'none';
+    empty.style.display=totalN?'none':'block';
+    document.getElementById('shopSum').textContent='仓库 '+fmt(totalN)+' 颗 · '+fmt(totalG)+'g';
+    var all=document.getElementById('sellAll');
+    all.textContent='全部卖出 '+fmt(totalV)+' 金币'; all.disabled=!totalN;
+    document.getElementById('shopBadge').textContent=totalN?String(totalN):'0';
+  }
+  function sellQuality(q){
+    var sum=0,rest=[];
+    S.inv.forEach(function(x){ if((SHOP[x.q]?x.q:'normal')===q) sum+=x.g||0; else rest.push(x) });
+    if(!sum) return;
+    var coins=Math.round(sum*SHOP[q].p);
+    S.coins+=coins; S.inv=rest;
+    toast('卖出 '+fmt(sum)+'g，赚了 '+fmt(coins)+' 金币');
+    paint(); save(); renderShop();
+  }
+  function sellAll(){
+    var agg={},sum=0,coins=0;
+    S.inv.forEach(function(x){
+      var k=SHOP[x.q]?x.q:'normal'; agg[k]=(agg[k]||0)+(x.g||0); sum+=x.g||0;
+    });
+    Object.keys(agg).forEach(function(k){ coins+=Math.round(agg[k]*SHOP[k].p) });
+    if(!sum) return;
+    S.coins+=coins; S.inv=[];
+    toast('全部卖出，赚了 '+fmt(coins)+' 金币');
+    paint(); save(); renderShop();
+  }
+  function openShop(){
+    renderShop();
+    document.getElementById('shop').classList.add('on');
+  }
+  function closeShop(){ document.getElementById('shop').classList.remove('on') }
+
+  function toast(s){
+    var t=document.getElementById('toast'); t.textContent=s; t.classList.add('on');
+    clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1800);
+  }
+
+  function paintCard(i){
+    var p=S.plots[i], el=nodes[i];
+    if(!el) return;
+    if(i>=S.plots.length){
+      el.className='plot locked';
+      el.querySelector('.stage').textContent='未开垦';
+      el.querySelector('.pct').textContent='';
+      el.querySelector('.wbar i').style.width='0%';
+      el.querySelector('.bd').textContent='';
+      return;
+    }
+    var st=stageOf(p);
+    el.querySelector('.plant')&&el.querySelector('.plant').style.setProperty('--fs',(p.size||1).toFixed(2));
+    el.className='plot s'+(st<0?0:st)+(p.g>=TOTAL?' ripe':'')+(p.empty?' empty':'')+(p.giant?' giant':'');
+    var pct=p.empty?0:Math.min(100,p.g/TOTAL*100);
+    el.querySelector('.stage').textContent=p.dead?'枯死 · 点我清理':(p.empty?'空地 · 点我播种':(p.g>=TOTAL?(overripe(p)?'过熟 · 快收':'成熟 · 点我收获'):stageName(p)+' '+Math.floor(pct)+'%'));
+    el.querySelector('.pct').textContent=p.empty?'':(p.dead?'':(Math.ceil(p.water/H)+'h 水'));
+    el.querySelector('.wbar i').style.width=(p.empty?0:Math.min(100,p.water/WATER_MAX*100))+'%';
+    var bd=el.querySelector('.bd');
+    bd.textContent=p.dead?'💀':(p.giant?'👑':(p.pest?'🐛':(p.fert?'🧪':'')));
+    bd.className='bd'+(p.pest?' red':'');
+  }
+  function paint(){
+    document.getElementById('coins').textContent=fmt(S.coins);
+    document.getElementById('maxg').textContent=fmt(S.maxG);
+    document.getElementById('wx').textContent=(WX[S.weather]||WX.sun).n;
+    document.getElementById('settleTip').textContent=(S.lastDay===dayKey(now())&&S.coins>0)?'今日已结算':'今日未结算';
+    document.getElementById('shopBadge').textContent=S.inv.length?String(S.inv.length):'0';
+    var cost=EXPAND_COST[Math.max(0,S.plots.length-3)]||0;
+    var eb=document.getElementById('expand');
+    if(S.plots.length>=8){ eb.disabled=true; eb.querySelector('small')&&(eb.querySelector('small').textContent='已满') }
+    else { eb.disabled=false; document.getElementById('expCost').textContent=fmt(cost) }
+    for(var i=0;i<nodes.length;i++) paintCard(i);
+  }
+
+  function plantSVG(idx){
+    var gid='tg'+idx, hid='hl'+idx;
+    var leaf='<path d="M58 118 C44 108 27 107 15 114 C29 122 46 123 58 118Z" fill="#6dac51" stroke="#2f6b28" stroke-width="1.8"/>'+
+      '<path d="M57 114 C47 106 34 102 24 104 C35 110 47 113 57 114Z" fill="#82bd60" stroke="#2f6b28" stroke-width="1.2"/>'+
+      '<path d="M56 116 C44 115 29 117 18 114" stroke="#38742f" stroke-width="1.3" fill="none"/>';
+    return '<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#ff8a62"/><stop offset=".45" stop-color="#ea4a2c"/><stop offset="1" stop-color="#b72b1b"/>'+
+      '</linearGradient><radialGradient id="'+hid+'" cx="35%" cy="25%" r="65%">'+
+      '<stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>'+
+      '</radialGradient></defs>'+
+      '<path class="stemShort" d="M60 142 C59 134 60 126 60 118" stroke="#4b8d37" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+      '<path class="stemTall" d="M60 142 C58 118 61 88 60 50" stroke="#3f7d2d" stroke-width="6" stroke-linecap="round" fill="none"/>'+
+      '<g class="leafg l1">'+leaf+'</g><g class="leafg l1" transform="translate(120,0) scale(-1,1)">'+leaf+'</g>'+
+      '<g class="leafg l2" transform="translate(0,-20)">'+leaf+'</g><g class="leafg l2" transform="translate(120,-20) scale(-1,1)">'+leaf+'</g>'+
+      '<g class="leafg l3" transform="translate(0,-38)">'+leaf+'</g><g class="leafg l3" transform="translate(120,-38) scale(-1,1)">'+leaf+'</g>'+
+      '<g class="flowerg" transform="translate(44,57)">'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(72)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(144)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(216)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(288)"/>'+
+      '<circle r="3" fill="#f6bd45"/></g>'+
+      '<g class="flowerg" transform="translate(76,62) scale(.8)">'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(72)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(144)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(216)"/>'+
+      '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffe483" stroke="#d9a72d" stroke-width="1" transform="rotate(288)"/>'+
+      '<circle r="3" fill="#f6bd45"/></g>'+
+      '<g class="fruitg">'+
+      '<ellipse cx="60" cy="97" rx="25" ry="5" fill="#3c2411" opacity=".22"/>'+
+      '<path d="M60 50 C76 40 94 48 94 67 C94 84 79 97 60 97 C41 97 26 84 26 67 C26 48 44 40 60 50Z" fill="url(#'+gid+')" stroke="#8f1e10" stroke-width="2"/>'+
+      '<ellipse cx="47" cy="62" rx="13" ry="9" fill="url(#'+hid+')"/>'+
+      '<path d="M60 51 C55 42 43 38 35 42 C44 48 53 51 60 51Z" fill="#4e8b37" stroke="#2f6125" stroke-width="1.5"/>'+
+      '<path d="M60 51 C65 42 77 38 85 42 C76 48 67 51 60 51Z" fill="#4e8b37" stroke="#2f6125" stroke-width="1.5"/>'+
+      '<path d="M60 51 C56 44 48 40 43 43 C49 47 55 50 60 51Z" fill="#5a9a41" stroke="#2f6125" stroke-width="1.2"/>'+
+      '<path d="M60 51 C64 44 72 40 77 43 C71 47 65 50 60 51Z" fill="#5a9a41" stroke="#2f6125" stroke-width="1.2"/>'+
+      '<path d="M60 51 C58 43 57 34 60 29 C63 36 62 44 60 51Z" fill="#4e8b37" stroke="#2f6125" stroke-width="1.2"/>'+
+      '<path d="M60 50 C59 44 60 37 62 31" stroke="#356b27" stroke-width="3" stroke-linecap="round" fill="none"/>'+
+      '</g></svg>';
+  }
+
+  function build(){
+    var g=document.getElementById('grid'); g.innerHTML=''; nodes=[];
+    for(var i=0;i<8;i++){
+      var d=document.createElement('div'); d.className='plot'; d.setAttribute('data-i',i);
+      d.innerHTML='<div class="sky"></div><div class="ground"></div><div class="ridge"></div>'+
+        '<div class="bd"></div>'+
+        '<span class="seed"></span><div class="plant">'+plantSVG(i)+'</div>'+
+        '<div class="meta"><b class="stage"></b><span class="pct"></span></div><div class="wbar"><i></i></div>';
+      d.addEventListener('click',(function(k){return function(){ tapPlot(k) }})(i));
+      g.appendChild(d); nodes.push(d);
+    }
+    paint();
+  }
+
+  function tick(){
+    advance(now());
+    paint();
+    if(++saveTick%5===0) save();
+    // 自动重种空地
+    if(document.getElementById('autoSow').checked){
+      var changed=false;
+      for(var i=0;i<S.plots.length;i++){
+        if(S.plots[i].empty){ S.plots[i]=newPlot(); changed=true }
+      }
+      if(changed){ paint(); save() }
+    }
+    settle();
+  }
+
+  function startLoop(){ if(timer) clearInterval(timer); tick(); timer=setInterval(tick,1000) }
+  function stopLoop(){ if(timer) clearInterval(timer); timer=0 }
+
+  document.getElementById('waterAll').addEventListener('click',function(){
+    var n=0; S.plots.forEach(function(p){ if(!p.empty&&!p.dead&&p.g<TOTAL){p.water=WATER_MAX;p.dry=0;n++} });
+    toast(n?('给 '+n+' 块地浇了水'):'没有需要浇水的地'); paint(); save();
+  });
+  document.getElementById('fert').addEventListener('click',function(){
+    if(S.coins<FERT_COST){ toast('金币不够，施肥需要 '+fmt(FERT_COST)); return }
+    var n=0; S.plots.forEach(function(p){
+      if(!p.empty&&!p.dead&&p.g<TOTAL&&!p.fert){ p.g=Math.min(TOTAL,p.g+2*H); p.fert=true; n++ }
+    });
+    if(!n){ toast('这轮都施过肥了，等收完重种再来'); return }
+    S.coins-=FERT_COST; toast('给 '+n+' 块地施肥 +2 小时，本轮不再施肥'); paint(); save();
+  });
+  document.getElementById('expand').addEventListener('click',function(){
+    if(S.plots.length>=8){ toast('已经扩到 8 块上限'); return }
+    var cost=EXPAND_COST[Math.max(0,S.plots.length-3)]||0;
+    if(S.coins<cost){ toast('金币不够，扩地需要 '+fmt(cost)); return }
+    S.coins-=cost; S.plots.push(newPlot()); toast('扩了一块地'); save(); paint();
+  });
+  document.getElementById('autoSow').addEventListener('change',function(){ save() });
+  document.getElementById('shopBtn').addEventListener('click',openShop);
+  document.getElementById('shopClose').addEventListener('click',closeShop);
+  document.getElementById('shop').addEventListener('click',function(e){ if(e.target===this) closeShop() });
+  document.getElementById('shopList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-q]'); if(b) sellQuality(b.getAttribute('data-q'));
+  });
+  document.getElementById('sellAll').addEventListener('click',sellAll);
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ save(); stopLoop(); }
+    else if(running){ advance(now()); startLoop(); }
+  });
+  window.addEventListener('beforeunload',save);
+
+  window.MT_GAME={
+    landscape:false,
+    tutorial:[
+      '点空地播种，一季约 12 小时（最后 2 小时是最佳收获期）。',
+      '水只够 5 小时，缺水会暂停生长；连续干旱 24 小时才会枯死，很宽容。',
+      '有虫子时点一下番茄抓虫，不然收获会少三成。',
+      '施肥 300 金币，每株每轮只能施一次；扩地价格会逐块递增。',
+      '点成熟的番茄收割进仓库；打开商店按品质卖金币，普通 3 金币/g。',
+      '每天第一次打开会自动结算一次金币和最大单颗，作弊模式不结算。',
+      '关掉页面番茄照样长，回来按真实时间补算，最多补 24 小时。'
+    ],
+    start:function(){ if(!S) load(); running=true; startLoop(); window.MT.begin(); settle(); },
+    pause:function(){ closeShop(); running=false; S.lastTick=now(); stopLoop(); save(); },
+    resume:function(){ S.lastTick=now(); running=true; startLoop(); },
+    stats:function(){ return [['金币',Math.round(S.coins)],['最大单颗',Math.round(S.maxG)],['收获次数',S.total],['地块',S.plots.length]] },
+    extraHTML:''
+  };
+  window.MT_CHEAT_TOGGLE=function(on){ S.cheat=!!on; if(S) toast(on?'作弊模式：生长 10 倍，不参与结算':'作弊模式已关闭'); save() };
+  window.MT_SAVE={
+    get:function(){ return {seed:String(Math.round(S.coins))+'-'+S.total, label:fmt(S.coins)+'金币 · 最大'+fmt(S.maxG)+'g', payload:JSON.parse(JSON.stringify(S))} },
+    set:function(rec){
+      var d=(rec&&rec.payload)||null;
+      if(!d||!d.plots) throw new Error('存档无效');
+      S=d; S.cheat=false;
+      if(!Array.isArray(S.inv)) S.inv=[];
+      if(!S.lastTick||S.lastTick>now()) S.lastTick=now();
+      advance(now()); save(); paint();
+    }
+  };
+
+  load(); build(); paint();
+})();
+</script>
+</body>
+</html>

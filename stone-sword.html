@@ -353,7 +353,7 @@
     }
   };
   function MTbegin(){ try{ if(window.MT&&MT.begin)MT.begin(); }catch(e){} }
-  function MTpending(sc,rb){ try{ if(window.MT&&MT.pending)MT.pending(sc,rb); }catch(e){} }
+  function MTpending(sc,rb){ try{ if(window.MT&&MT.pending){ if(MT.cheat&&MT.cheat())MT.foul(); MT.pending(sc,rb);} }catch(e){} }
   function applyGlobalLen(len){
     if(typeof len!=='number'||!(len>0)||len>1e8)return;
     var m=len/80; if(m<1)m=1;

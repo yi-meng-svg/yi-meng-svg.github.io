@@ -102,7 +102,7 @@ function step(dt){
   for(const o of obs){
     const ox=o.x+5,oy=o.top+6,ow=o.w-10,oh=o.h-6;
     if(d.x<ox+ow&&d.x+d.w>ox&&d.y<oy+oh&&d.y+d.h>oy){
-      st='over';dead=1;best=Math.max(best,sc);LS.s('dinoBest',best);MT.pending(sc,Math.round(dist));return;
+      st='over';dead=1;best=Math.max(best,sc);LS.s('dinoBest',best);if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(sc,Math.round(dist));return;
     }
   }
 }

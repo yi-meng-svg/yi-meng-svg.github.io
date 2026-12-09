@@ -1680,7 +1680,7 @@ function genHotbar(){
 function die(){
   if(S.dead)return;
   S.dead=true;S.started=false;
-  MT.pending(S.score||(S.dia*50+(S.blocks||0)),S.dia);
+  if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(S.score||(S.dia*50+(S.blocks||0)),S.dia);
   openBag(false);if(E('furOv'))openFur(false);CUR.on=0;
   E('dDay').textContent=S.day;
   E('dBlocks').textContent=S.blocks;

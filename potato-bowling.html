@@ -385,7 +385,7 @@ function step(dt){
 }
 function over(){
   st='over'; paused=false;
-  MT.pending(score,wave);
+  if(window.MT&&MT.cheat&&MT.cheat())MT.foul();MT.pending(score,wave);
   var b=ls('potatoBest'); if(score>b){ b=score; ls('potatoBest',score); }
   best=b; $('best').textContent=b;
   $('ovS').textContent=score; $('ovB').textContent=b; $('ovW').textContent=wave;
