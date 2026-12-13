@@ -1,0 +1,29 @@
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #111111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    /* 内部布局仍按 1280x720 设计稿编写，整体等比缩放为 960x540 (0.75) */
+    width: 1280px;
+    height: 720px;
+    min-width: 1280px;
+    min-height: 720px;
+    max-width: 1280px;
+    max-height: 720px;
+    transform: scale(0.75);
+    transform-origin: center center;
+    background-color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+}

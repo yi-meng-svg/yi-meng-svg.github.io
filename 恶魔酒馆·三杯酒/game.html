@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恶魔酒馆·三杯酒 - 对局中</title>
+    <link rel="icon" href="./assets/icon.jpg">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/game.css">
+</head>
+<body>
+    <main class="game-stage">
+        <!-- 状态栏 -->
+        <header class="hud-bar">
+            <div class="status-group">
+                <div class="hp-box">
+                    <span>玩家 HP</span>
+                    <div class="hp-bar">
+                        <div id="player-hp-fill" class="hp-fill"></div>
+                    </div>
+                    <span id="player-hp-text">100/100</span>
+                </div>
+                <div class="hp-box">
+                    <span>恶魔 HP</span>
+                    <div class="hp-bar">
+                        <div id="ai-hp-fill" class="hp-fill hp-fill--ai"></div>
+                    </div>
+                    <span id="ai-hp-text">100/100</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <span id="round-indicator" class="round-badge">第 1 回合</span>
+                <h2 class="current-difficulty">当前难度：<span id="diff-name"></span></h2>
+                <a href="difficulty-selection.html" class="back-link">切换难度</a>
+            </div>
+        </header>
+        <!-- 中间区域 -->
+        <section class="battlefield">
+            <!-- 酒桌区 -->
+            <div class="table-panel">
+                <div class="table-header">
+                    <div id="phase-banner" class="phase-banner">准备阶段</div>
+                    <div id="table-summary" class="table-summary"></div>
+                </div>
+                <div id="cups-area" class="cups-area">
+                    <button type="button" class="cup-slot" data-cup-index="0">酒杯 1</button>
+                    <button type="button" class="cup-slot" data-cup-index="1">酒杯 2</button>
+                    <button type="button" class="cup-slot" data-cup-index="2">酒杯 3</button>
+                </div>
+                <!-- 操作按钮 -->
+                <div class="action-bar">
+                    <button id="btn-refresh" type="button" class="action-btn">刷新酒杯</button>
+                    <button id="btn-lock-cups" type="button" class="action-btn action-btn--accent">确认酒杯组合</button>
+                    <button id="btn-end-card-phase" type="button" class="action-btn">结束出牌</button>
+                    <button id="btn-confirm-cup" type="button" class="action-btn action-btn--danger">饮用所选酒杯</button>
+                    <button id="btn-confirm-discard" type="button" class="action-btn action-btn--danger" hidden>确认弃牌并进入下一回合</button>
+                    <button id="btn-next-round" type="button" class="action-btn action-btn--accent" hidden>下一回合</button>
+                </div>
+            </div>
+            <!-- 右侧信息栏 -->
+            <aside class="side-panel">
+                <h3 class="log-title">酒馆战况</h3>
+                <ul id="battle-log" class="battle-log"></ul>
+            </aside>
+        </section>
+        <!-- 手牌 -->
+        <section class="hand-panel">
+            <div class="hand-header">
+                <span>当前手牌</span>
+                <span id="hand-count-text">0 / 5</span>
+            </div>
+            <div id="hand-list" class="hand-list"></div>
+        </section>
+        <!-- 恶魔行动浮窗提示 -->
+        <div id="ai-toast" class="ai-toast" aria-live="polite"></div>
+
+        <!-- 恶魔主动干扰弹窗 -->
+        <div id="ai-action-modal" class="ai-action-modal" aria-hidden="true">
+            <div class="ai-action-card">
+                <div class="ai-action-badge">恶魔行动</div>
+                <h2 id="ai-action-title" class="ai-action-title">恶魔出手了！</h2>
+                <ul id="ai-action-list" class="ai-action-list"></ul>
+                <button id="btn-ai-action-close" type="button" class="action-btn action-btn--demon">知道了</button>
+            </div>
+        </div>
+
+        <!-- 结算 -->
+        <div id="result-modal" class="result-modal" aria-hidden="true">
+            <div class="result-card">
+                <h2 id="result-title">对局结束</h2>
+                <p id="result-summary"></p>
+                <div class="result-actions">
+                    <button id="btn-restart" type="button" class="action-btn">再来一局</button>
+                    <button id="btn-back-difficulty" type="button" class="action-btn action-btn--secondary">切换难度</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <!-- 引用 -->
+    <script src="./js/config.js"></script>
+    <script src="./js/storage.js"></script>
+    <script src="./js/ai.js"></script>
+    <script src="./js/game.js"></script>
+</body>
+</html>

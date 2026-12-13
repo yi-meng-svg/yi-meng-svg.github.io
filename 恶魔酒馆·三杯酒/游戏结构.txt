@@ -1,0 +1,15 @@
+恶魔酒馆·三杯酒/
+├── index.html                  # 首页（开始游戏入口）
+├── difficulty-selection.html   # 难度选择页
+├── game.html                   # 对局主页面（只放页面骨架，不堆大段逻辑）
+├──intercept.html                #判断界面尺寸中转页
+├── assets/
+│   └── icon.jpg                # 图标、卡牌插画、音效等静态资源
+├── css/
+│   ├── common.css              # 全局重置样式、通用按钮、字体与主题色
+│   └── game.css                # 酒杯布局、手牌区、结算弹窗等对局样式
+└── js/
+    ├── config.js               # 难度配置、酒杯伤害档位、10张卡牌定义、AI权重常量
+    ├── storage.js              # 统一封装 localStorage 读写
+    ├── ai.js                   # AI 决策概率模型（a/b/c/d 因子计算、换杯/换牌/抢酒）
+    └── game.js                 # 核心回合状态机、手牌结算、DOM 渲染与事件绑定
