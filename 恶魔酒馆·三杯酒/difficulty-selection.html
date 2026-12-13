@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>恶魔酒馆·三杯酒</title>
+        <link rel="icon" href="./assets/icon.jpg">
+        <link rel="stylesheet" href="./css/common.css">
+        <style>
+            body {
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 24px;
+                background-color: #1b1826;
+                color: #f4f2fa;
+            }
+            .diff-title {
+                margin: 0;
+                font-size: 28px;
+                color: #ffd166;
+            }
+            .border {
+                width: 520px;
+                height: 240px;
+                background-color: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 14px;
+                position: relative;
+            }
+            .border > button {
+                position: absolute;
+                width: 150px;
+                height: 54px;
+                font-size: 18px;
+                font-weight: bold;
+                color: #ffffff;
+                background-color: #5c6bc0;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+            }
+            .border > button:hover {
+                background-color: #7281d6;
+            }
+            .simple {
+                top: 18%;
+                left: 14%;
+            }
+            .normal {
+                top: 18%;
+                right: 14%;
+            }
+            .difficult {
+                bottom: 18%;
+                left: 14%;
+            }
+            .extreme {
+                bottom: 18%;
+                right: 14%;
+                background-color: #b53344 !important;
+            }
+            .extreme:hover {
+                background-color: #cf4456 !important;
+            }
+        </style>
+    </head>
+    <body>
+        <h1 class="diff-title">选择对局难度</h1>
+        <div class="border">
+            <button type="button" class="simple" data-difficulty="simple">简单模式</button>
+            <button type="button" class="normal" data-difficulty="normal">普通模式</button>
+            <button type="button" class="difficult" data-difficulty="difficult">困难模式</button>
+            <button type="button" class="extreme" data-difficulty="extreme">极端模式</button>
+        </div>
+        <script src="./js/storage.js"></script>
+        <script>
+            document.querySelectorAll('.border > button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const difficulty = btn.dataset.difficulty;
+                    StorageHelper.saveDifficulty(difficulty);
+                    window.location.href = 'game.html';
+                });
+            });
+        </script>
+    </body>
+</html>

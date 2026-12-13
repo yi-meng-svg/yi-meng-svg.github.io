@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>恶魔酒馆·三杯酒</title>
+        <link rel="icon" href="./assets/icon.jpg">
+        <link rel="stylesheet" href="./css/common.css">
+        <script>
+            (function(){
+                const W = window.innerWidth;
+                const H = window.innerHeight;
+                if (1280<=W && 720<=H){
+                    window.location.replace('./index.html');
+                }
+            })();
+        </script>
+        <style>
+            body{
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+            #Btn{
+                padding: 12px 24px;
+                font-size: 16px;
+                line-height: 1.4;
+                text-align:center;
+                cursor: pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <button id="Btn" type="button">
+            当前尺寸不满足最低要求,请更换设备或调整窗口后点击此按钮刷新
+        </button>
+        <script>
+            const Btn = document.getElementById('Btn')
+            Btn.addEventListener('click',()=>{
+                window.location.reload();
+            });
+        </script>
+    </body>
+</html>
